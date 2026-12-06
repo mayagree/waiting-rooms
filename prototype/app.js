@@ -755,6 +755,13 @@
       box.querySelectorAll('label').forEach((l) => { l.style.display = l.dataset.ctx === 'all' || l.dataset.ctx === ctx ? '' : 'none'; });
       box.firstChild.textContent = `Tuning: ${ctx} (press D to hide)`;
     }, 200);
+    // phones have no D key: press and hold the title for a second to open or close this panel
+    (function () {
+      const tb = document.getElementById('titleBtn'); let t = null, fired = false;
+      tb.addEventListener('pointerdown', () => { fired = false; clearTimeout(t); t = setTimeout(() => { fired = true; box.classList.toggle('open'); }, 1000); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => tb.addEventListener(n, () => clearTimeout(t)));
+      tb.addEventListener('click', (e) => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
+    })();
     window.addEventListener('keydown', (e) => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') && e.target.type !== 'range' && e.target.type !== 'checkbox';
       if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !typing) box.classList.toggle('open');
