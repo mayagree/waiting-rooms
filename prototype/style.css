@@ -502,9 +502,21 @@ body.lite #home .blur-edge i {
   backdrop-filter: blur(calc(var(--edge-blur, 10) * var(--k) * 1px)); -webkit-backdrop-filter: blur(calc(var(--edge-blur, 10) * var(--k) * 1px));
   -webkit-mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1)); mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1));
 }
-body.lite #home .blur-edge i:nth-child(1) { --k: 0.35; --m0: 40%; --m1: 70%; }
-body.lite #home .blur-edge i:nth-child(2) { --k: 0.8;  --m0: 55%; --m1: 85%; }
-body.lite #home .blur-edge i:nth-child(3) { --k: 1.5;  --m0: 70%; --m1: 100%; }
+body.lite #home .blur-edge i:nth-child(1) { --k: 0.35; --m0: 55%; --m1: 80%; }
+body.lite #home .blur-edge i:nth-child(2) { --k: 0.8;  --m0: 68%; --m1: 90%; }
+body.lite #home .blur-edge i:nth-child(3) { --k: 1.5;  --m0: 80%; --m1: 100%; }
 
 /* phone: the room name appears right away with the focus */
 body.lite .tile-label { transition: opacity var(--spot-ms, 200ms) ease; }   /* same timing as the dimming: one single step */
+
+/* phone landscape: the tile fills the height, so the edge blur stays well away from it (the picture must stay clear) */
+@media (orientation: landscape) {
+  body.lite #home .blur-edge { opacity: calc(0.25 + 0.35 * var(--focus, 0)); }
+  body.lite #home .blur-edge i:nth-child(1) { --k: 0.15; --m0: 78%; --m1: 94%; }
+  body.lite #home .blur-edge i:nth-child(2) { --k: 0.35; --m0: 86%; --m1: 98%; }
+  body.lite #home .blur-edge i:nth-child(3) { --k: 0.7;  --m0: 92%; --m1: 100%; }
+}
+/* phone portrait: a bigger room name on the tile */
+@media (orientation: portrait) {
+  body.lite .tile-label { font-size: calc(var(--label-px, 15) * 1px * var(--ls, 1) * 1.7); }
+}

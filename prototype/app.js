@@ -136,7 +136,7 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    const lt = { fill: 0.55, zoom: 1, labelPx: 24, homeVig: 0.28, homeVigH: 0.6, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 200 };
+    const lt = { fill: 0.55, zoom: 1, labelPx: 24, homeVig: 0.28, homeVigH: 0.6, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
