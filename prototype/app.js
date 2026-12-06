@@ -1072,17 +1072,21 @@
   const motionBtn = document.createElement('button');
   motionBtn.type = 'button'; motionBtn.className = 'motion-btn';
   const paintMotion = () => { motionBtn.textContent = gyro.on ? 'תנועת המכשיר: פועלת' : 'להפעיל תנועת מכשיר'; motionBtn.classList.toggle('on', gyro.on); };
-  motionBtn.addEventListener('click', async () => {
-    if (!gyro.on) {
+  // Motion is on by default. Android turns it on at once; iPhone needs one tap first (its permission prompt must follow a touch).
+  const MOTION_KEY = 'waiting-rooms-motion';
+  async function setMotion(on, fromTap) {
+    if (on) {
       try {
         if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') { showToast('אין הרשאה לחיישני התנועה'); return; }
+          if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') { if (!fromTap) showToast('אין הרשאה לחיישני התנועה'); return; }
         }
-      } catch (err) { showToast('אין הרשאה לחיישני התנועה'); return; }
+      } catch (err) { if (!fromTap) showToast('אין הרשאה לחיישני התנועה'); return; }
       gyro.h = gyro.e = null; gyro.on = true;
     } else gyro.on = false;
+    try { localStorage.setItem(MOTION_KEY, on ? 'on' : 'off'); } catch (e) { /* ignore */ }
     paintMotion();
-  });
+  }
+  motionBtn.addEventListener('click', () => setMotion(!gyro.on, false));
   // full screen without the browser bars: a button (Android and desktop browsers); on iPhone use "Add to Home Screen" instead
   const fsBtn = document.createElement('button');
   fsBtn.type = 'button'; fsBtn.className = 'motion-btn fs-btn'; fsBtn.textContent = 'מסך מלא';
@@ -1099,6 +1103,13 @@
     window.addEventListener('deviceorientation', onOrient);
     phoneButtons.push(motionBtn);
     paintMotion();
+    let pref = null; try { pref = localStorage.getItem(MOTION_KEY); } catch (e) { /* ignore */ }
+    if (pref !== 'off') {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const once = () => { window.removeEventListener('pointerup', once, true); setMotion(true, true); };
+        window.addEventListener('pointerup', once, true);
+      } else setMotion(true, true);
+    }
   }
 
   let lastFrame = performance.now();
