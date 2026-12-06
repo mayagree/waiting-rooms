@@ -127,7 +127,13 @@
   // The sliders are remembered between reloads (kept in this browser only).
   const TUNE_KEY = 'waiting-rooms-tune-v1';
   const TUNE_DEFAULTS = { ...tune };
+  // settings.json (next to this file) carries the tuned look to other devices, e.g. a phone; this device's own saved sliders win over it
+  try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json', false); x.send(); if (x.status === 200) Object.assign(tune, JSON.parse(x.responseText)); } catch (e) { /* no file: defaults */ }
   try { Object.assign(tune, JSON.parse(localStorage.getItem(TUNE_KEY) || '{}')); } catch (e) { /* ignore */ }
+  // lite mode (phones): no per-tile blur/brightness filters and no full-screen backdrop blurs, which make touch screens stutter. ?lite=0 / ?lite=1 forces it.
+  const qLite = new URLSearchParams(location.search).get('lite');
+  const LITE = qLite != null ? qLite === '1' : (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900) || /Mobi|Android/i.test(navigator.userAgent);
+  document.body.classList.toggle('lite', LITE);
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
   // Optical (barrel) lens distortion over the whole wall: an SVG displacement map squeezes the edges.
   function buildLens() {
@@ -534,6 +540,11 @@
     const paintF = () => { fh.textContent = 'Freeze hover: ' + (fake.hover ? 'on' : 'off'); fd.textContent = 'Freeze room dim: ' + (fake.dim ? 'on' : 'off'); };
     const fh = fb('', () => { fake.hover = !fake.hover; paintF(); window.applyFake(); });
     const fd = fb('', () => { fake.dim = !fake.dim; paintF(); window.applyFake(); });
+    fb('Copy settings', () => {
+      const diff = {}; Object.keys(tune).forEach((k) => { if (tune[k] !== TUNE_DEFAULTS[k]) diff[k] = tune[k]; });
+      const txt = JSON.stringify(diff, null, 1);
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => showToast('Settings copied'), () => window.prompt('Copy the settings:', txt));
+    });
     fb('Play fades', () => {
       // replays only what is frozen on; with nothing frozen it plays the hover fade once (the room dimming is its own switch)
       const h = fake.hover;
@@ -849,7 +860,7 @@
 
   // Zoom scales the camera distance and the sphere together, so tiles grow while their gaps and angles stay.
   // small screens: the whole sphere is scaled down so tiles are not bigger than the screen (tiles, gaps and angles keep their proportions)
-  const screenFit = () => clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / 1100, 0.4, 1);
+  const screenFit = () => clamp(Math.max(window.innerWidth * 0.33, Math.min(window.innerWidth * 0.68, 285)) / 442, 0.4, 1);
   const effP = () => tune.persp * tune.zoom * screenFit();
   const effR = () => tune.radius * tune.zoom * screenFit();
   function paintWall(extraZ = 0) { wall.style.transform = `translateZ(${effP() + extraZ}px)`; }
@@ -904,10 +915,10 @@
         const gx = Math.round((-sx / m) * L * 10) / 10, gy = Math.round((-sy / m) * L * 10) / 10;
         if (gx !== t.gx || gy !== t.gy) { t.gx = gx; t.gy = gy; t.el.style.setProperty('--gx', gx + 'px'); t.el.style.setProperty('--gy', gy + 'px'); }
       }
-      const px = Math.round(clamp((d - 0.5) / 0.7, 0, 1) * ebE);
+      const px = LITE ? 0 : Math.round(clamp((d - 0.5) / 0.7, 0, 1) * ebE);
       if (px !== t.blur) { t.blur = px; t.el.style.setProperty('--b', px); }
       const br = Math.round(brE * (1 - edE * clamp((d - 0.15) / 1.1, 0, 1)) * 50) / 50;
-      if (br !== t.br) { t.br = br; t.el.style.setProperty('--br', br); }
+      if (br !== t.br) { t.br = br; t.el.style.setProperty('--br', br); if (LITE) t.el.style.setProperty('--dk', Math.max(0, 1 - br).toFixed(2)); }
     }
   }
 

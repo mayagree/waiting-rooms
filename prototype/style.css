@@ -472,3 +472,12 @@ body.dotcursor .tune, body.dotcursor .tune * { cursor: auto !important; }
 }
 #cursorDot.hot i { transform: scale(var(--cur-grow, 1.6)); }
 #cursorDot.down i { transform: scale(0.75); }
+
+/* lite mode (phones): the same look with cheaper effects so scrolling stays smooth */
+body.lite .tile-img { filter: none; }
+body.lite .tile-clip::after { opacity: var(--dk, 0); }
+body.lite #home .blur-edge, body.lite #room .blur-edge { display: none; }
+body.lite .tile { transition: none; }
+/* on a phone the title and the motion button sit over photos: white text that inverts against what is behind it */
+body.lite[data-view="home"] .hud { mix-blend-mode: difference; }
+body.lite[data-view="home"] .title-btn, body.lite[data-view="home"] .motion-btn { color: #fff; }
