@@ -517,8 +517,15 @@
     const paintSide = () => { const right = localStorage.getItem(sideKey) === 'right'; box.classList.toggle('right', right); sideB.textContent = right ? 'Panel: right' : 'Panel: left'; };
     sideB.addEventListener('click', () => { try { localStorage.setItem(sideKey, localStorage.getItem(sideKey) === 'right' ? 'left' : 'right'); } catch (e) { /* ignore */ } paintSide(); });
     paintSide();
-    sw.append(navBtn, soundBtn, sideB, ...phoneButtons);
+    sw.append(navBtn, soundBtn, sideB);
     box.insertBefore(sw, box.children[1]);
+    if (phoneButtons.length) {                      // full screen + device motion: the very first thing in the panel
+      const top = document.createElement('div');
+      top.className = 'phone-top';
+      top.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px';
+      top.append(...phoneButtons);
+      box.insertBefore(top, box.children[1]);      // right under the heading (the heading text is rewritten by the context painter)
+    }
     // Static fake states, so sliders can be tuned without holding the mouse: a frozen hover on the tile nearest the center,
     // a frozen "room chosen" dimming, and Play, which replays both fades with the current speeds.
     const fake = { hover: false, dim: false };
@@ -725,7 +732,8 @@
     search.type = 'search';
     search.placeholder = 'Search effects (e.g. vignette, blur, וינייט)';
     search.style.cssText = 'width:100%;margin-bottom:8px;padding:5px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:inherit;font-size:12px';
-    box.insertBefore(search, box.children[1]);
+    const topRow = box.querySelector('.phone-top');
+    box.insertBefore(search, topRow ? topRow.nextSibling : box.children[1]);
     let query = '';
     const norm = (t) => t.toLowerCase().replace(/["'`]/g, '');
     const applySearch = () => {
