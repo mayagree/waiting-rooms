@@ -485,3 +485,7 @@ body.lite[data-view="home"] .title-btn, body.lite[data-view="home"] .motion-btn 
 /* the full screen button sits beside the motion button, at the bottom */
 .fs-btn { left: auto; right: 14px; transform: none; }
 body.lite[data-view="home"] .fs-btn { color: #fff; }
+
+/* phones: the panel is wider than its sliders; the empty strip on the right is a handle for scrolling without moving a slider */
+body.lite .tune { width: min(88vw, 340px); padding-right: 64px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+body.lite .tune input[type="range"] { touch-action: pan-y; }
