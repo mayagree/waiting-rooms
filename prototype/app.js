@@ -1072,6 +1072,16 @@
      Dragging with a finger still works, and both add up (deltas are integrated, so nothing jumps). */
   const phoneButtons = [];                     // motion + full screen switches live inside the tuning panel (long press on the title)
   const gyro = { on: false, h: null, e: null, roll: null };
+  // In full screen (Android) the page layout is forced to follow how the phone is really held, even if the system rotation lock is on:
+  // portrait <-> landscape like the camera app, so rows stay level and the world stays upright. Anywhere else the picture is turned instead (paintRoll).
+  let lastOri = '';
+  function followPhone(rl) {
+    if (!document.fullscreenElement || !screen.orientation || !screen.orientation.lock) return;
+    const a = Math.abs(rl), want = a < 35 ? 'portrait-primary' : a > 55 && a < 125 ? (rl > 0 ? 'landscape-primary' : 'landscape-secondary') : '';
+    if (!want || want === lastOri) return;
+    lastOri = want;
+    screen.orientation.lock(want).catch(() => { lastOri = ''; });
+  }
   function paintRoll() {
     const th = gyro.on && gyro.roll != null ? gyro.roll * tune.gyroRoll : 0, t = Math.abs(th) * Math.PI / 180;
     const asp = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight), sc = Math.cos(t) + Math.sin(t) * asp;   // enlarge so the corners stay covered
@@ -1092,6 +1102,7 @@
       const u0 = [r0[1] * d[2] - r0[2] * d[1], r0[2] * d[0] - r0[0] * d[2], r0[0] * d[1] - r0[1] * d[0]];
       const rl = Math.atan2(ux[0] * u0[0] + ux[1] * u0[1] + ux[2] * u0[2], ux[0] * r0[0] + ux[1] * r0[1] + ux[2] * r0[2]) / r;
       const scrAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;     // the page itself already turned by this much (auto-rotate)
+      followPhone(rl);
       const rle = angDiff(rl, scrAngle);
       gyro.roll = gyro.roll == null ? rle : gyro.roll + angDiff(rle, gyro.roll) * clamp(1 - tune.gyroSmooth, 0.1, 1);
       paintRoll();
@@ -1133,7 +1144,7 @@
   fsBtn.type = 'button'; fsBtn.className = 'motion-btn fs-btn'; fsBtn.textContent = 'מסך מלא';
   fsBtn.addEventListener('click', () => {
     const d = document, el = d.documentElement;
-    if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) { /* not supported */ } }).catch(() => {});   // lock the layout so the picture can stay pinned in space
+    if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   });
   const standalone = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
   if (LITE && !standalone && document.documentElement.requestFullscreen) {
