@@ -493,6 +493,7 @@
     const CTX = {};
     'labelCrtAmt labelMarginCrt labelCrt vigFade vigFadeHover brightH edgeDarkH edgeBlurH dbHomeH homeVigH homeVigSizeH homeVigFadeH vigHover vigSizeHover labelCrt hoverMs hoverDelay homeVigFade persp radius spacing fill zoom bright edgeDark drag glide lensOn lens lensPower crt vig vigSize glass homeVig homeVigSize corner edgeIn volHome labelPx labelMargin hoverDim tileDot edgeBlur dbHome dbHomeN'.split(' ').forEach((k) => (CTX[k] = 'home'));
     'roomZoom gyroRoom volPublic volClub wide widePower edgeBlurRoom dbRoom dbRoomN hsDot pagerDot hsPx chMs chNoise chRoll chBlur menuPx panelMargin'.split(' ').forEach((k) => (CTX[k] = 'room'));
+    ['gyro', 'gyroSmooth', 'gyroRoom'].forEach((k) => delete CTX[k]);   // phone motion speeds are always visible
     'defTitlePx defTextPx defMargin defY defDark defAlpha defBlur defEdgeBlur defVig defVigSize'.split(' ').forEach((k) => (CTX[k] = 'definer'));
     const box = document.createElement('div');
     box.className = 'tune';
