@@ -516,7 +516,7 @@
     const paintSide = () => { const right = localStorage.getItem(sideKey) === 'right'; box.classList.toggle('right', right); sideB.textContent = right ? 'Panel: right' : 'Panel: left'; };
     sideB.addEventListener('click', () => { try { localStorage.setItem(sideKey, localStorage.getItem(sideKey) === 'right' ? 'left' : 'right'); } catch (e) { /* ignore */ } paintSide(); });
     paintSide();
-    sw.append(navBtn, soundBtn, sideB);
+    sw.append(navBtn, soundBtn, sideB, ...phoneButtons);
     box.insertBefore(sw, box.children[1]);
     // Static fake states, so sliders can be tuned without holding the mouse: a frozen hover on the tile nearest the center,
     // a frozen "room chosen" dimming, and Play, which replays both fades with the current speeds.
@@ -1045,6 +1045,7 @@
      The phone is a camera: its back points at a spot in space (compass heading + elevation). Turning your body moves the view;
      rolling the phone between portrait and landscape changes nothing, because only the pointing direction is used.
      Dragging with a finger still works, and both add up (deltas are integrated, so nothing jumps). */
+  const phoneButtons = [];                     // motion + full screen switches live inside the tuning panel (long press on the title)
   const gyro = { on: false, h: null, e: null };
   const angDiff = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
   function onOrient(ev) {
@@ -1091,12 +1092,12 @@
   });
   const standalone = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
   if (LITE && !standalone && document.documentElement.requestFullscreen) {
-    document.querySelector('.hud').append(fsBtn);
+    phoneButtons.push(fsBtn);
     document.addEventListener('fullscreenchange', () => { fsBtn.textContent = document.fullscreenElement ? 'יציאה ממסך מלא' : 'מסך מלא'; });
   }
   if ('DeviceOrientationEvent' in window && (navigator.maxTouchPoints > 0 || /Mobi|Android/i.test(navigator.userAgent))) {
     window.addEventListener('deviceorientation', onOrient);
-    document.querySelector('.hud').append(motionBtn);
+    phoneButtons.push(motionBtn);
     paintMotion();
   }
 
