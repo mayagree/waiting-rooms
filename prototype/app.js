@@ -11,11 +11,11 @@
 
   /* ---------- data ---------- */
   const TILES = [
-    { id: 'post-office',     name: 'דואר ישראל',       img: '../images/post-office.png' },
+    { id: 'post-office',     name: 'דואר ישראל',       img: '../images/web/post-office.jpg' },
     { id: 'car-traffic',     name: 'פקק',               img: '../images/car-traffic.jpg' },
-    { id: 'doctors-office',  name: 'קופת חולים',        img: '../images/doctors-office.jpg' },
+    { id: 'doctors-office',  name: 'קופת חולים',        img: '../images/web/doctors-office.jpg' },
     { id: 'airport-gate',    name: 'גייט בטרמינל',      img: '../images/airport-gate.webp' },
-    { id: 'public-bathroom', name: 'שירותים ציבוריים',  img: '../images/public-bathroom-360.png', enterable: true },
+    { id: 'public-bathroom', name: 'שירותים ציבוריים',  img: '../images/web/public-bathroom-360.jpg', enterable: true },
     { id: 'elevator',        name: 'מעלית',             img: '../images/elevator.jpg' },
     { id: 'carwash',         name: 'שטיפת רכב',         img: '../images/carwash.jpg' },
     { id: 'car-test',        name: 'טסט נהיגה',         img: '../images/car-test.jpg' },
@@ -29,7 +29,7 @@
       {
         id: 'public',
         label: 'שירותים ציבוריים',
-        image: '../images/public-bathroom-360.png',
+        image: '../images/web/public-bathroom-360.jpg',
         sound: 'public',
         metrics: { mood: 0.4, patience: 0.55, time: 0.3 },
         hotspots: [
@@ -41,7 +41,7 @@
       {
         id: 'club',
         label: 'שירותי מועדון',
-        image: '../images/nightclub-bathroom-360.png',
+        image: '../images/web/nightclub-bathroom-360.jpg',
         sound: 'club',
         metrics: { mood: 0.75, patience: 0.3, time: 0.65 },
         hotspots: [
@@ -819,7 +819,7 @@
     return a;
   };
   const sounds = {
-    static: makeAudio('../sound/static.m4a'),
+    static: makeAudio('../sound/web/static.m4a'),
     public: makeAudio('../sound/public-bathroom.m4a'),
     club: makeAudio('../sound/nightclub-bathroom.m4a'),
   };
@@ -1091,6 +1091,11 @@
     const th = gyro.on && gyro.roll != null ? gyro.roll * tune.gyroRoll : 0, t = Math.abs(th) * Math.PI / 180;
     const asp = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight), sc = Math.cos(t) + Math.sin(t) * asp;   // enlarge so the corners stay covered
     const key = th.toFixed(1); if (paintRoll.k === key) return; paintRoll.k = key;      // touch the DOM only when the turn really changes
+    const hud = document.querySelector('.hud');                  // the buttons turn with the world: a sideways box with swapped width and height
+    if (hud) {
+      const sideways = Math.abs(th) > 45;
+      Object.assign(hud.style, sideways ? { inset: 'auto', width: innerHeight + 'px', height: innerWidth + 'px', left: (innerWidth - innerHeight) / 2 + 'px', top: (innerHeight - innerWidth) / 2 + 'px', rotate: th + 'deg' } : { inset: '', width: '', height: '', left: '', top: '', rotate: '' });
+    }
     for (const el of [document.getElementById('lens'), document.getElementById('room')]) { el.style.rotate = th ? th.toFixed(2) + 'deg' : ''; el.style.scale = th ? sc.toFixed(3) : ''; }
   }
   const angDiff = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
