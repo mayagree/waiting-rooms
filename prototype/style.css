@@ -505,3 +505,6 @@ body.lite #home .blur-edge i {
 body.lite #home .blur-edge i:nth-child(1) { --k: 0.35; --m0: 40%; --m1: 70%; }
 body.lite #home .blur-edge i:nth-child(2) { --k: 0.8;  --m0: 55%; --m1: 85%; }
 body.lite #home .blur-edge i:nth-child(3) { --k: 1.5;  --m0: 70%; --m1: 100%; }
+
+/* phone: the room name appears right away with the focus */
+body.lite .tile-label { transition-duration: 0.12s; }
