@@ -136,7 +136,7 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    const lt = { fill: 0.55, zoom: 1, gyroSmooth: 0.85, hoverDwell: 1500 };
+    const lt = { fill: 0.55, zoom: 1, labelPx: 24, gyroSmooth: 0.85, hoverDwell: 1500 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
@@ -995,14 +995,14 @@
   const dwellOff = () => { clearTimeout(dwellT); dwellT = 0; if (dwellTile) dwellTile.classList.remove('dwell'); dwellTile = null; };
   wall.addEventListener('pointerover', (e) => {
     const tl = e.target.closest && e.target.closest('.tile');
-    if (!tl) return;
+    if (!tl || LITE) return;
     const ms = LITE ? tune.hoverDwell : 0;
     if (!ms) { if (LITE) { dwellOff(); dwellTile = tl; tl.classList.add('dwell'); } realHover = true; syncHover(); return; }
     if (tl === dwellTile) return;
     dwellOff(); realHover = false; syncHover(); dwellTile = tl;
     dwellT = setTimeout(() => { dwellT = 0; tl.classList.add('dwell'); realHover = true; syncHover(); }, ms);
   });
-  wall.addEventListener('pointerout', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tile'))) { dwellOff(); realHover = false; syncHover(); } });
+  wall.addEventListener('pointerout', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tile'))) { if (LITE) return; dwellOff(); realHover = false; syncHover(); } });
   const tileData = (el) => tiles.find((t) => t.el === el);
 
   // Drag, throw and scroll to turn the world, like a hamster in a ball.
@@ -1136,6 +1136,24 @@
       state.panY = clamp(state.panY + de * k, panMinY(), 0);
       roomVx = roomVy = 0; applyPan();
     }
+  }
+
+  // phone: the room you are looking at is the one nearest the middle of the screen (no finger needed: you aim with the phone).
+  // Staying on the same room for the dwell time starts the hover effect and shows its name; moving on to another one ends it.
+  if (LITE) {
+    let cur = null, since = 0;
+    setInterval(() => {
+      if (state.view !== 'home' || state.definerOpen || dragging) { if (cur) { cur = null; dwellOff(); realHover = false; syncHover(); } return; }
+      let best = null, bd = 1e9, bw = 0;
+      for (const t of tiles) { const b = t.el.getBoundingClientRect(); if (!b.width) continue; const d = Math.hypot(b.left + b.width / 2 - innerWidth / 2, b.top + b.height / 2 - innerHeight / 2); if (d < bd) { bd = d; best = t.el; bw = b.width; } }
+      if (best && bd > bw * 0.5) best = null;                    // nothing really in the middle
+      if (best !== cur) {
+        cur = best; since = performance.now();
+        dwellOff(); realHover = false; syncHover();
+      } else if (cur && !dwellTile && performance.now() - since >= tune.hoverDwell) {
+        dwellTile = cur; cur.classList.add('dwell'); realHover = true; syncHover();
+      }
+    }, 150);
   }
   const motionBtn = document.createElement('button');
   motionBtn.type = 'button'; motionBtn.className = 'motion-btn';
