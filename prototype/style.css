@@ -478,14 +478,11 @@ body.lite .tile-img { filter: none; }
 body.lite .tile-clip::after { opacity: var(--dk, 0); }
 body.lite #home .blur-edge, body.lite #room .blur-edge { display: none; }
 body.lite .tile { transition: none; }
-/* on a phone the title and the motion button sit over photos: white text that inverts against what is behind it */
-body.lite[data-view="home"] .hud { mix-blend-mode: normal; }   /* no inversion: the dot stays one even color */
-body.lite[data-view="home"] .title-btn .circle { box-shadow: 0 0 6px rgba(0,0,0,.45); }
-body.lite[data-view="home"] .title-btn, body.lite[data-view="home"] .motion-btn { color: #fff; }
+/* phone: the title stays black on the home page; it turns white only with the color-invert (def-dark) or inside rooms */
 
 /* the full screen button sits beside the motion button, at the bottom */
 .fs-btn { left: auto; right: 14px; transform: none; }
-body.lite[data-view="home"] .fs-btn { color: #fff; }
+
 
 /* phones: the panel is wider than its sliders; the empty strip on the right is a handle for scrolling without moving a slider */
 body.lite .tune { width: min(88vw, 340px); padding-right: 64px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
