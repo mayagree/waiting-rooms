@@ -476,7 +476,7 @@ body.dotcursor .tune, body.dotcursor .tune * { cursor: auto !important; }
 /* lite mode (phones): the same look with cheaper effects so scrolling stays smooth */
 body.lite .tile-img { filter: none; }
 body.lite .tile-clip::after { opacity: var(--dk, 0); }
-body.lite #home .blur-edge, body.lite #room .blur-edge { display: none; }
+body.lite #home .blur-edge { display: none; }
 body.lite .tile { transition: none; }
 /* phone: the title stays black on the home page; it turns white only with the color-invert (def-dark) or inside rooms */
 
@@ -496,26 +496,19 @@ body.lite .tune input[type="range"] { touch-action: pan-y; }
 body.lite #lens, body.lite #room { transition: rotate 0.45s ease, scale 0.45s ease; }
 
 /* phone, home: soft blurred edges all the time, stronger while a room is in focus (--focus 0..1 is set by app.js) */
-body.lite #home .blur-edge { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: calc(0.4 + 0.6 * var(--focus, 0)); }
+body.lite #home .blur-edge { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: calc(0.75 + 0.25 * var(--focus, 0)); }
 body.lite #home .blur-edge i {
   position: absolute; inset: 0;
   backdrop-filter: blur(calc(var(--edge-blur, 10) * var(--k) * 1px)); -webkit-backdrop-filter: blur(calc(var(--edge-blur, 10) * var(--k) * 1px));
   -webkit-mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1)); mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1));
 }
-body.lite #home .blur-edge i:nth-child(1) { --k: 0.35; --m0: 55%; --m1: 80%; }
-body.lite #home .blur-edge i:nth-child(2) { --k: 0.8;  --m0: 68%; --m1: 90%; }
-body.lite #home .blur-edge i:nth-child(3) { --k: 1.5;  --m0: 80%; --m1: 100%; }
+
+
+
 
 /* phone: the room name appears right away with the focus */
 body.lite .tile-label { transition: opacity var(--spot-ms, 200ms) ease; }   /* same timing as the dimming: one single step */
 
-/* phone landscape: the tile fills the height, so the edge blur stays well away from it (the picture must stay clear) */
-@media (orientation: landscape) {
-  body.lite #home .blur-edge { opacity: calc(0.25 + 0.35 * var(--focus, 0)); }
-  body.lite #home .blur-edge i:nth-child(1) { --k: 0.15; --m0: 78%; --m1: 94%; }
-  body.lite #home .blur-edge i:nth-child(2) { --k: 0.35; --m0: 86%; --m1: 98%; }
-  body.lite #home .blur-edge i:nth-child(3) { --k: 0.7;  --m0: 92%; --m1: 100%; }
-}
 /* phone portrait: a bigger room name on the tile */
 @media (orientation: portrait) {
   body.lite .tile-label { font-size: calc(var(--label-px, 15) * 1px * var(--ls, 1) * 2.0); }
@@ -524,3 +517,20 @@ body.lite .tile-label { transition: opacity var(--spot-ms, 200ms) ease; }   /* s
 
 /* the name stays readable even over bright pictures */
 body.lite .tile-label { text-shadow: 0 0 6px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9); }
+
+/* phone: peripheral blur on the home wall and in rooms. Sharp in the middle, clearly soft toward the edges and corners;
+   in focus (a room is held in the middle, or a hotspot is active) the blur and the vignette get stronger. */
+body.lite #home .blur-edge i:nth-child(1), body.lite #room .blur-edge i:nth-child(1) { --k: calc(0.8 + 0.5 * var(--focus, 0));  --m0: 50%; --m1: 76%; }
+body.lite #home .blur-edge i:nth-child(2), body.lite #room .blur-edge i:nth-child(2) { --k: calc(1.8 + 1.0 * var(--focus, 0));  --m0: 62%; --m1: 88%; }
+body.lite #home .blur-edge i:nth-child(3), body.lite #room .blur-edge i:nth-child(3) { --k: calc(3.4 + 2.0 * var(--focus, 0));  --m0: 74%; --m1: 100%; }
+@media (orientation: landscape) {
+  body.lite #home .blur-edge i:nth-child(1) { --m0: 66%; --m1: 86%; }
+  body.lite #home .blur-edge i:nth-child(2) { --m0: 76%; --m1: 94%; }
+  body.lite #home .blur-edge i:nth-child(3) { --m0: 85%; --m1: 100%; }
+}
+body.lite #room .blur-edge { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+body.lite #room .blur-edge i { -webkit-mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1)); mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1)); }
+body.lite #room .blur-edge i:nth-child(4) { display: none; }
+body.lite #room .blur-edge::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.55) 100%); opacity: 0.6; transition: opacity 0.3s ease; }
+body.lite #room.hovering .blur-edge::after { opacity: 1; }
+body.lite #home .blur-edge::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.45) 100%); opacity: calc(0.5 + 0.5 * var(--focus, 0)); }

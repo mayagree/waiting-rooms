@@ -136,7 +136,7 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    const lt = { fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.28, homeVigH: 0.6, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
+    const lt = { fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
@@ -1098,7 +1098,7 @@
     screen.orientation.lock(want).catch(() => { lastOri = ''; });
   }
   function paintRoll() {
-    const th = gyro.on && gyro.roll != null ? gyro.roll * tune.gyroRoll : 0, t = Math.abs(th) * Math.PI / 180;
+    const th = gyro.on && gyro.roll != null && innerHeight >= innerWidth ? gyro.roll * tune.gyroRoll : 0, t = Math.abs(th) * Math.PI / 180;
     const asp = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight), sc = Math.cos(t) + Math.sin(t) * asp;   // enlarge so the corners stay covered
     const key = th.toFixed(1); if (paintRoll.k === key) return; paintRoll.k = key;      // touch the DOM only when the turn really changes
     const hud = document.querySelector('.hud');                  // the buttons turn with the world: a sideways box with swapped width and height
