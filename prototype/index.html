@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Waiting Rooms Definer - prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+
+  <!-- HOME: the wall of security-camera screens -->
+  <div id="lens">
+  <main id="home">
+    <div class="wall" id="wall"></div>
+    <div class="blur-edge"></div>
+    <div class="home-vig" id="homeVig"></div>
+    <div class="def-bg" id="defBg"></div>
+    <div class="def-edge" id="defEdge"><i></i><i></i><i></i><i></i></div>
+    <section class="definer" id="definer" aria-hidden="true">
+      <div class="definer-inner">
+        <h2>הגדרת המגדיר</h2>
+        <!-- Draft copy, to be replaced with the final definition text -->
+        <p>חדר המתנה הוא אל-מקום שבו הזמן עצמו הוא החוויה. מרחב מעבר, זהה בכל מקום, שאין בו אלא ההמתנה.</p>
+        <p>כאן אפשר להיכנס לחדרים, להאזין להם, ולחשוב איך אנחנו מעבירים את הזמן.</p>
+      </div>
+    </section>
+  </main>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- optical lens distortion: the map is drawn by app.js (buildLens) -->
+    <filter id="lens-f" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+      <feImage id="lensMap" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap id="lensDisp" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- wide-angle lens for rooms: horizontal stretch toward the sides, map drawn by app.js (buildWide) -->
+    <filter id="wide-f" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+      <feImage id="wideMap" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap id="wideDisp" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- tile label warped like the tile picture (bowl): map drawn by app.js (paintLabelCrt) -->
+    <filter id="label-f" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+      <feImage id="labelMap" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap id="labelDisp" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- vintage-TV tile outline: the path is drawn by app.js (crtPathD) -->
+    <clipPath id="crt-shape" clipPathUnits="objectBoundingBox"><path id="crtPath"/></clipPath>
+    <clipPath id="crt-shape-zoom" clipPathUnits="objectBoundingBox"><path id="crtPathZoom"/></clipPath>
+  </svg>
+
+  <!-- ROOM: one panoramic space with hotspots -->
+  <section id="room" aria-hidden="true">
+    <div class="pano" id="pano">
+      <img class="layer" id="layerA" alt="">
+      <img class="layer" id="layerB" alt="">
+      <div class="dim"></div>
+      <div class="hotspots" id="hotspots"></div>
+    </div>
+    <div class="blur-edge"><i></i><i></i><i></i><i></i></div>
+
+    <nav class="pager" id="pager" aria-label="סיטואציות">
+      <button class="pager-dot" data-i="0" aria-label="סיטואציה ראשונה"></button>
+      <i></i><i></i><i></i>
+      <button class="pager-dot" data-i="1" aria-label="סיטואציה שנייה"></button>
+    </nav>
+
+    <section class="panel" id="panel" aria-hidden="true">
+      <div class="panel-col">
+        <nav class="menu" id="menu">
+          <button type="button">הגדרת המקום</button>
+          <button type="button">קצת עליו</button>
+          <button type="button">על החוויה</button>
+          <button type="button" id="situationsBtn">סיטואציות</button>
+          <div class="situations" id="situations"></div>
+          <button type="button">מידע שלא חשבתי עליו</button>
+        </nav>
+        <div class="metrics">
+          <div class="row aid"><div class="aid-box"></div><span>כלי עזר</span></div>
+          <div class="row"><div class="bar"><b id="mMood"></b></div><span>מוד</span></div>
+          <div class="row"><div class="bar"><b id="mPatience"></b></div><span>סבלנות</span></div>
+          <div class="row"><div class="bar"><b id="mTime"></b></div><span>זמן ממוצע</span></div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- HUD: always on top -->
+  <header class="hud">
+    <button class="title-btn" id="titleBtn" type="button">
+      <span class="circle"></span>
+      <span class="title-text" id="titleText">חדרי המתנה</span>
+    </button>
+    <button class="exit-btn" id="exitBtn" type="button">
+      <span class="circle"></span>
+      <span class="label">יציאה</span>
+    </button>
+    <button class="sound-btn" id="soundBtn" type="button">סאונד: פועל</button>
+    <button class="nav-btn" id="navBtn" type="button">ניווט: גרירה</button>
+  </header>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+/* Waiting Rooms Definer - prototype styles.
+   Design tokens live in :root; the sliders panel (press D) edits the --tune values. */
+
+:root {
+  /* colors */
+  --bg: #ffffff;
+  --ink: #111111;
+  --on-dark: #ffffff;
+  --panel: rgba(54, 54, 54, 0.92);
+  --bar: #d9d9d9;
+
+  /* type */
+  --font: "Heebo", system-ui, sans-serif;
+  --fs-title: clamp(22px, 2.6vw, 34px);
+  --fs-menu: clamp(20px, 2.1vw, 27px);
+  --fs-small: clamp(14px, 1.4vw, 18px);
+  --tracking: -0.06em;
+
+  /* shape */
+  --radius-tile: 14px;
+  --circle: 31px;
+
+  /* motion */
+  --ease: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* tunable from the sliders panel */
+  --bowl-angle: 12;
+  --bowl-depth: 70;
+  --edge-blur: 10;
+  --zoom-ms: 900ms;
+  --parallax: 4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 500;
+  letter-spacing: var(--tracking);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ---------- HOME ---------- */
+#lens { position: fixed; inset: 0; z-index: 10; }
+#lens.on { filter: url(#lens-f); }
+#home {
+  position: fixed; inset: 0;
+  display: grid; place-items: center;
+  perspective: 1600px;
+  background: var(--bg);
+  transition: opacity 0.6s ease, filter 0.6s ease;
+  z-index: 10;
+}
+#home.away { opacity: 0; filter: blur(6px); pointer-events: none; }
+
+/* The wall is the inside of a sphere. The camera sits at its center; JS sets --tw, --R and the rotation. */
+#home { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#home img { pointer-events: none; -webkit-user-drag: none; }
+#home.dragging { cursor: grabbing; }
+.wall {
+  position: absolute; left: 50%; top: 50%;
+  width: 0; height: 0;
+  transform-style: preserve-3d;
+}
+
+.tile {
+  position: absolute;
+  left: calc(var(--tw) / -2); top: calc(var(--tw) / -3.2);
+  width: var(--tw);
+  height: calc(var(--tw) / 1.6);
+  transform-style: preserve-3d;
+  transition: opacity 0.35s ease;
+  cursor: pointer;
+}
+.tile-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 55% 50%;
+  border-radius: var(--radius-tile);
+  filter: brightness(var(--br, 0.85)) blur(calc(var(--b, 0) * 1px));
+  user-select: none; -webkit-user-drag: none;
+}
+
+.tile-label {
+  /* --ls cancels the perspective shrink, so the label keeps the same size on screen at any zoom */
+  position: absolute; right: calc(var(--label-margin, 22) * 1px * var(--ls, 1)); top: calc(var(--label-margin, 22) * 1px * var(--ls, 1));
+  display: flex; align-items: center; gap: calc(var(--label-px, 15) * 0.4px * var(--ls, 1));
+  color: var(--on-dark);
+  font-size: calc(var(--label-px, 15) * 1px * var(--ls, 1));
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0; transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.tile:is(:hover, .fake) .tile-label { opacity: 1; }
+.tile-label i {
+  width: calc(var(--tile-dot, 9) * 1px * var(--ls, 1)); height: calc(var(--tile-dot, 9) * 1px * var(--ls, 1)); border-radius: 50%;
+  background: var(--on-dark);
+  animation: blink 2.4s steps(2, start) infinite;
+}
+@keyframes blink { to { opacity: 0.15; } }
+
+/* peripheral blur: sharp in the middle, soft at the edges */
+.blur-edge {
+  position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px);
+  pointer-events: none;
+  backdrop-filter: blur(calc(var(--edge-blur) * 1px));
+  -webkit-backdrop-filter: blur(calc(var(--edge-blur) * 1px));
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 58%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent 58%, #000 100%);
+}
+
+/* vintage screen: a dark rim (vignette) and a soft glass highlight over every tile */
+.tile::after {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  border-radius: var(--radius-tile); pointer-events: none;
+  background:
+    radial-gradient(ellipse at 32% 22%, rgba(255, 255, 255, var(--glass, 0.08)), transparent 55%),
+    radial-gradient(ellipse at center, transparent calc(var(--tv-r) * 100%), rgba(0, 0, 0, var(--tv-s)) calc((var(--tv-r) + (1 - var(--tv-r)) * var(--tv-f)) * 100%));
+}
+.tile-lab-wrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+body.label-crt .tile-lab-wrap { filter: url(#label-f); }
+body.label-crt .tile-label { transform: translate(calc(var(--lab-dx, 0) * var(--ls, 1) * 1px), calc(var(--lab-dy, 0) * var(--ls, 1) * 1px)); }
+.tile-label { z-index: 2; }
+/* tile vignette: normal and hovered levels (strength, reach, fade softness) glide into each other */
+@property --tv-s { syntax: '<number>'; inherits: false; initial-value: 0.35; }
+@property --tv-r { syntax: '<number>'; inherits: false; initial-value: 0.55; }
+@property --tv-f { syntax: '<number>'; inherits: false; initial-value: 1; }
+.tile::after { --tv-s: var(--vig, 0.35); --tv-r: var(--vig-size, 0.55); --tv-f: var(--vig-fade, 1); transition: --tv-s var(--spot-ms, 350ms) ease, --tv-r var(--spot-ms, 350ms) ease, --tv-f var(--spot-ms, 350ms) ease; }
+.tile:is(:hover, .fake)::after { --tv-s: var(--vig-h, 0.35); --tv-r: var(--vig-size-h, 0.55); --tv-f: var(--vig-fade-h, 1); }
+
+/* on the home wall the blur is applied per tile (see updateTiles), so no overlay is needed */
+#home .blur-edge { display: none; }
+
+/* inside a room: peripheral vision. Four stacked blur layers, each masked to a narrower band closer to the edge,
+   so the blur grows smoothly from sharp (center) to very soft (edges) instead of one smeared overlay. */
+#room .blur-edge { backdrop-filter: none; -webkit-backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
+#room .blur-edge i, .def-edge i {
+  position: absolute; inset: 0;
+  backdrop-filter: blur(calc(var(--eb, var(--edge-blur)) * var(--k) * 1px));
+  -webkit-backdrop-filter: blur(calc(var(--eb, var(--edge-blur)) * var(--k) * 1px));
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1));
+  mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1));
+}
+#room .blur-edge i:nth-child(1), .def-edge i:nth-child(1) { --k: 0.5; --m0: 26%; --m1: 52%; }
+#room .blur-edge i:nth-child(2), .def-edge i:nth-child(2) { --k: 1.1; --m0: 40%; --m1: 64%; }
+#room .blur-edge i:nth-child(3), .def-edge i:nth-child(3) { --k: 2;   --m0: 54%; --m1: 78%; }
+#room .blur-edge i:nth-child(4), .def-edge i:nth-child(4) { --k: 3.2; --m0: 68%; --m1: 96%; }
+
+/* directional blur: copies of the tile pushed toward the screen center (offsets set by updateTiles) */
+.tile-ghost {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 55% 50%;
+  filter: brightness(var(--br, 0.85)) blur(calc(var(--b, 0) * 1px));
+  transform: translate(calc(var(--gx, 0px) * var(--f)), calc(var(--gy, 0px) * var(--f)));
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+.room-ghosts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.room-ghosts > div {
+  position: absolute; inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, #000 95%);
+  mask-image: radial-gradient(ellipse at center, transparent 30%, #000 95%);
+}
+.room-ghosts img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; filter: brightness(0.8); }
+
+/* definition on a dark background (switch in the tuning panel) */
+.definer.dark { color: var(--on-dark); }
+body.def-dark .title-btn, body.def-dark .sound-btn, body.def-dark .nav-btn { color: var(--on-dark); }
+
+/* tile outline: slightly bowed edges, like a vintage TV (path set by app.js) */
+.wall .tile-clip, .wall .tile::after { clip-path: url(#crt-shape); border-radius: 0; }
+.wall .tile-img { border-radius: 0; }
+.tile-clip { position: absolute; inset: 0; }
+
+/* the exact clone that grows from a tile to the room (see enterRoom) */
+.zoom-tile {
+  position: fixed; z-index: 40; overflow: hidden; pointer-events: none;
+  clip-path: url(#crt-shape-zoom); transition: none; background: none;
+}
+.zoom-tile > * { position: absolute; display: block; pointer-events: none; }
+.zoom-tile .z-gl { inset: 0; width: 100%; height: 100%; }
+.zoom-tile .z-baked { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; }
+.zoom-tile .z-vig {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 32% 22%, rgba(255, 255, 255, var(--glass, 0.08)), transparent 55%),
+    radial-gradient(ellipse at center, transparent calc(var(--vig-size, 0.55) * 100%), rgba(0, 0, 0, var(--vig, 0.35)) 100%);
+}
+.zoom-tile .z-dim { inset: 0; background: rgba(0, 0, 0, 0.2); opacity: 0; }
+
+/* the zoom clone that flies between a tile and the full screen */
+.zoom {
+  position: fixed; z-index: 40;
+  background-size: cover; background-position: 55% 50%;
+  transition: left var(--zoom-ms) var(--ease), top var(--zoom-ms) var(--ease),
+              width var(--zoom-ms) var(--ease), height var(--zoom-ms) var(--ease),
+              border-radius var(--zoom-ms) var(--ease);
+  pointer-events: none;
+}
+
+/* definer overlay on the home screen */
+.definer {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7;
+  display: grid; place-items: center; justify-items: start;
+  padding: 0 var(--def-m, 19px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.definer.open { opacity: 1; pointer-events: auto; }
+/* the definition's backdrop (wash + blur) is its own layer, under the peripheral blur, which is under the text */
+.def-bg {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  background: rgba(255, 255, 255, var(--def-alpha, 0.94));
+  backdrop-filter: blur(var(--def-blur, 0px)); -webkit-backdrop-filter: blur(var(--def-blur, 0px));
+}
+.def-bg.open { opacity: 1; }
+.def-bg.dark { background: rgba(12, 12, 12, var(--def-alpha, 0.94)); }
+.definer-inner { width: min(560px, 86vw); text-align: right; transform: translateY(var(--def-y, 0px)); }
+.definer h2 { font-size: var(--def-title-px, var(--fs-title)); margin-bottom: 18px; }
+.definer p { font-size: var(--def-text-px, var(--fs-menu)); line-height: 1.25; margin-bottom: 14px; letter-spacing: -0.03em; }
+
+/* ---------- ROOM ---------- */
+#room {
+  position: fixed; inset: 0; z-index: 20;
+  background: #111;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+#room.show { opacity: 1; pointer-events: auto; }
+#room.dragging { cursor: grabbing; }
+
+.pano { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; }
+.layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0;
+  transition: opacity 0.9s ease;
+  user-select: none; -webkit-user-drag: none;
+}
+.layer.on { opacity: 1; }
+.static { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; mix-blend-mode: screen; image-rendering: pixelated; }
+.dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); transition: background 0.4s ease; pointer-events: none; }
+#room.hovering .dim { background: rgba(0, 0, 0, 0.55); }
+
+.hotspots { position: absolute; inset: 0; transition: opacity 0.5s ease; }
+.hotspots.swap { opacity: 0; }
+.hs { position: absolute; transform: translate(-50%, -50%); transition: opacity 0.3s ease; }
+#room.hovering .hs:not(.active) { opacity: 0.3; }
+.hs .dot {
+  display: block; width: var(--hs-dot, 14px); height: var(--hs-dot, 14px); border-radius: 50%;
+  background: var(--on-dark);
+  cursor: pointer;
+}
+.hs .label {
+  position: absolute; top: 50%; right: calc(100% + 10px);
+  transform: translateY(-50%);
+  width: max-content; max-width: 250px;
+  text-align: right; color: var(--on-dark);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+.hs.flip .label { right: auto; left: calc(100% + 10px); text-align: left; }
+.hs.active .label { opacity: 1; }
+.label b { display: block; font-size: calc(var(--hs-px, 17) * 1px); line-height: 1.15; font-weight: 500; }
+.label small { display: block; font-size: calc(var(--hs-px, 17) * 0.76px); line-height: 1.2; opacity: 0.88; margin-top: 3px; }
+
+/* variation pager (scroll down for another situation) */
+.pager {
+  position: absolute; left: 41px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  z-index: 30; opacity: 0; transition: opacity 0.4s ease;
+}
+#room.show .pager { opacity: 1; }
+.pager i { width: 4px; height: 4px; border-radius: 50%; background: var(--on-dark); opacity: 0.55; }
+.pager-dot { width: var(--pager-dot, 24px); height: var(--pager-dot, 24px); border-radius: 50%; background: var(--on-dark); opacity: 0.35; transition: opacity 0.4s ease, transform 0.4s ease; }
+.pager-dot.on { opacity: 1; transform: scale(1.12); }
+
+/* info panel */
+.panel {
+  position: absolute; inset: 0; z-index: 25;
+  background: var(--panel);
+  color: var(--on-dark);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.45s ease;
+  cursor: default;
+}
+.panel.open { opacity: 1; pointer-events: auto; }
+.panel-col {
+  position: absolute; right: var(--panel-m, 19px); top: clamp(70px, 11vh, 110px);
+  width: min(377px, 88vw);
+  display: flex; flex-direction: column; gap: 34px;
+}
+.menu { text-align: right; }
+.menu > button {
+  display: block; width: 100%; text-align: right;
+  font-size: var(--menu-px, var(--fs-menu)); line-height: 1.2; letter-spacing: -0.06em;
+  transition: opacity 0.2s ease;
+}
+.menu > button:hover { opacity: 0.65; }
+.situations { display: none; padding: 4px 0 8px; }
+.situations.open { display: block; }
+.situations button {
+  display: flex; align-items: center; justify-content: flex-end; gap: 9px; width: 100%;
+  font-size: var(--fs-small); opacity: 0.6; padding: 3px 0;
+}
+.situations button.on { opacity: 1; }
+.situations button::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; opacity: 0; }
+.situations button.on::after { opacity: 1; }
+
+.metrics { display: flex; flex-direction: column; gap: 22px; }
+.row { position: relative; display: flex; align-items: center; justify-content: space-between; height: 18px; }
+.row span { font-size: var(--fs-small); letter-spacing: -0.06em; }
+.row .bar { order: -1; position: relative; flex: 0 0 calc(100% - 100px); height: 18px; }
+.row .bar b {
+  position: absolute; right: 0; top: 0; height: 100%;
+  width: calc(var(--v, 0.4) * 100%);
+  background: var(--bar);
+  transition: width 0.9s var(--ease);
+}
+.row.aid { height: 161px; align-items: flex-start; }
+.aid-box { width: 120px; height: 161px; background: var(--bar); order: -1; }
+
+/* ---------- HUD ---------- */
+.hud { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.circle { display: block; width: var(--circle); height: var(--circle); border-radius: 50%; background: currentColor; flex: none; }
+
+.title-btn {
+  position: absolute; right: var(--title-m, 19px); top: var(--title-m, 17px);
+  display: flex; align-items: center; gap: 12px;
+  color: var(--ink);
+  font-size: var(--title-px, var(--fs-title)); line-height: 1.2;
+  transition: color 0.4s ease;
+}
+body[data-view="room"] .title-btn { color: var(--on-dark); }
+.title-btn .circle { transition: transform 0.3s ease; }
+.title-btn:hover .circle { transform: scale(var(--circle-hover, 1.12)); }
+
+.exit-btn {
+  /* same margin as the title; its dot is centered on the title's dot */
+  position: absolute; left: var(--title-m, 19px); top: calc(var(--title-m, 17px) + max(0px, (var(--title-px, 30px) * 1.2 - var(--circle)) / 2));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;   /* RTL: flex-end = left, so the dot's edge sits exactly on the margin */
+  color: var(--on-dark);
+  opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+}
+.exit-btn .label { font-size: var(--exit-px, 16px); opacity: 0.7; }
+body[data-view="room"] .exit-btn { opacity: 1; pointer-events: auto; }
+
+.sound-btn {
+  position: absolute; left: 24px; bottom: 18px;
+  font-size: 14px; opacity: 0.5; color: var(--ink);
+  transition: opacity 0.2s ease, color 0.4s ease;
+}
+body[data-view="room"] .sound-btn { color: var(--on-dark); }
+.sound-btn:hover { opacity: 1; }
+.nav-btn {
+  position: absolute; left: 24px; bottom: 44px;
+  font-size: 14px; opacity: 0.5; color: var(--ink);
+  transition: opacity 0.2s ease, color 0.4s ease;
+}
+body[data-view="room"] .nav-btn { color: var(--on-dark); }
+.nav-btn:hover { opacity: 1; }
+/* phone motion switch (shown on touch devices only) */
+.motion-btn {
+  position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  padding: 7px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+  color: var(--ink); border: 1px solid currentColor; opacity: 0.6;
+  transition: opacity 0.2s ease, color 0.4s ease;
+}
+.motion-btn.on { opacity: 1; }
+body[data-view="room"] .motion-btn { color: var(--on-dark); }
+body[data-nav="hover"] #home { cursor: default; }
+body[data-nav="hover"] #room { cursor: default; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 8vh; transform: translate(-50%, 20px);
+  background: rgba(20, 20, 20, 0.88); color: #fff;
+  padding: 10px 20px; border-radius: 999px;
+  font-size: 16px; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease; z-index: 90;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- tuning panel (press D) ---------- */
+.tune {
+  position: fixed; left: 16px; top: 16px; z-index: 100;
+  width: 250px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain;
+ padding: 14px 16px;
+  background: rgba(20, 20, 20, 0.9); color: #fff; border-radius: 12px;
+  font-size: 13px; letter-spacing: 0; direction: ltr; display: none;
+}
+.tune.open { display: block; }
+.tune h3 { font-size: 13px; margin-bottom: 8px; opacity: 0.7; font-weight: 500; }
+.tune label { display: block; margin-bottom: 9px; }
+.tune input { width: 100%; }
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  :root { --circle: 26px; }
+  .wall:hover .tile { opacity: 1; }
+  .blur-edge { -webkit-mask-image: radial-gradient(ellipse at center, transparent 62%, #000 100%); mask-image: radial-gradient(ellipse at center, transparent 62%, #000 100%); }
+  .title-btn { right: 14px; top: 14px; }
+  .exit-btn { left: 14px; top: calc(14px + max(0px, (var(--title-px, 26px) * 1.2 - var(--circle)) / 2)); }
+  .pager { left: 16px; }
+  .panel-col { right: 14px; }
+  .hs .label { max-width: 170px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --zoom-ms: 1ms; }
+  .hs .dot, .tile-label i { animation: none; }
+}
+
+/* dims the wall while a room is being chosen (strength: tuning panel) */
+#dimmer { position: fixed; inset: 0; z-index: 15; background: #000; opacity: 0; pointer-events: none; }
+
+/* around the definition: peripheral blur + vignette (sliders: Definition ...) */
+.def-edge {
+  position: absolute; inset: -60px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  --eb: var(--def-edge-blur, 0);
+  background: radial-gradient(ellipse at center, transparent calc(var(--def-vig-size, 0.55) * 100%), rgba(0, 0, 0, var(--def-vig, 0)) 100%);
+}
+.def-edge.open { opacity: 1; }
+
+/* screen-level vignette on the home wall, on top of the tiles (sliders: Home vignette) */
+.home-vig {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent calc(var(--home-vig-size, 0.55) * 100%), rgba(0, 0, 0, var(--home-vig, 0)) var(--home-vig-end, 100%));
+}
+
+/* no focus frames or selection highlights on the interface (it is a mouse and keyboard-navigated installation) */
+button, .hud *, .tile, #home, #room { outline: none; -webkit-tap-highlight-color: transparent; }
+button:focus, button:focus-visible { outline: none; }
+.hud, .pager, .panel, .tile-label { user-select: none; -webkit-user-select: none; }
+
+/* spotlight: while the pointer is on one tile, every other tile goes darker (strength: Spotlight slider) */
+.tile-clip::after {
+  content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none;
+  transition: opacity var(--spot-ms, 350ms) ease var(--spot-delay, 150ms);                 /* the short delay keeps it steady while crossing the gaps */
+}
+#home:not(.dragging) .wall:has(.tile:is(:hover, .fake)) .tile:not(:hover):not(.fake) .tile-clip::after { opacity: var(--spot, 0); transition-delay: 0s; }
+/* the white background goes darker too: a black layer behind the wall */
+#home::before { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--spot-ms, 350ms) ease var(--spot-delay, 150ms); }
+#home:not(.dragging):has(.tile:is(:hover, .fake))::before { opacity: var(--spot, 0); transition-delay: 0s; }
+
+/* the tuning panel can sit on the right; the switches moved into it are plain buttons there */
+.tune.right { left: auto; right: 16px; }
+.tune button, .tune .nav-btn, .tune .sound-btn {
+  position: static; opacity: 1; color: inherit; font-size: 12px; padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 6px;
+}
+
+/* wide-angle lens for rooms */
+#panoView { position: absolute; inset: 0; overflow: visible; }
+#panoView.wide { filter: url(#wide-f); }
+
+/* translucent dot instead of the mouse arrow (switch + sliders in the tuning panel) */
+body.dotcursor, body.dotcursor * { cursor: none !important; }
+body.dotcursor .tune, body.dotcursor .tune * { cursor: auto !important; }
+#cursorDot { position: fixed; left: 0; top: 0; z-index: 999; pointer-events: none; display: none; will-change: transform; }
+#cursorDot i {
+  display: block; width: var(--cur-px, 22px); height: var(--cur-px, 22px); margin: calc(var(--cur-px, 22px) / -2) 0 0 calc(var(--cur-px, 22px) / -2);
+  border-radius: 50%; background: #fff; opacity: var(--cur-op, 0.45); mix-blend-mode: difference;   /* shows on light and dark pictures */
+  transition: transform 0.2s ease;
+}
+#cursorDot.hot i { transform: scale(var(--cur-grow, 1.6)); }
+#cursorDot.down i { transform: scale(0.75); }
