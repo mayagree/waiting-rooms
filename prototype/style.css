@@ -96,7 +96,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; background: non
   opacity: 0; transition: opacity 0.25s ease;
   pointer-events: none;
 }
-.tile:is(:hover, .fake) .tile-label { opacity: 1; }
+:is(body:not(.lite) .tile:hover, .tile.fake, .tile.dwell) .tile-label { opacity: 1; }
 .tile-label i {
   width: calc(var(--tile-dot, 9) * 1px * var(--ls, 1)); height: calc(var(--tile-dot, 9) * 1px * var(--ls, 1)); border-radius: 50%;
   background: var(--on-dark);
@@ -131,7 +131,7 @@ body.label-crt .tile-label { transform: translate(calc(var(--lab-dx, 0) * var(--
 @property --tv-r { syntax: '<number>'; inherits: false; initial-value: 0.55; }
 @property --tv-f { syntax: '<number>'; inherits: false; initial-value: 1; }
 .tile::after { --tv-s: var(--vig, 0.35); --tv-r: var(--vig-size, 0.55); --tv-f: var(--vig-fade, 1); transition: --tv-s var(--spot-ms, 350ms) ease, --tv-r var(--spot-ms, 350ms) ease, --tv-f var(--spot-ms, 350ms) ease; }
-.tile:is(:hover, .fake)::after { --tv-s: var(--vig-h, 0.35); --tv-r: var(--vig-size-h, 0.55); --tv-f: var(--vig-fade-h, 1); }
+:is(body:not(.lite) .tile:hover, .tile.fake, .tile.dwell)::after { --tv-s: var(--vig-h, 0.35); --tv-r: var(--vig-size-h, 0.55); --tv-f: var(--vig-fade-h, 1); }
 
 /* on the home wall the blur is applied per tile (see updateTiles), so no overlay is needed */
 #home .blur-edge { display: none; }
@@ -445,10 +445,10 @@ button:focus, button:focus-visible { outline: none; }
   content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none;
   transition: opacity var(--spot-ms, 350ms) ease var(--spot-delay, 150ms);                 /* the short delay keeps it steady while crossing the gaps */
 }
-#home:not(.dragging) .wall:has(.tile:is(:hover, .fake)) .tile:not(:hover):not(.fake) .tile-clip::after { opacity: var(--spot, 0); transition-delay: 0s; }
+#home:not(.dragging) .wall:has(:is(body:not(.lite) .tile:hover, .tile.fake, .tile.dwell)) .tile:not(.fake):not(.dwell):not(body:not(.lite) .tile:hover) .tile-clip::after { opacity: var(--spot, 0); transition-delay: 0s; }
 /* the white background goes darker too: a black layer behind the wall */
 #home::before { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--spot-ms, 350ms) ease var(--spot-delay, 150ms); }
-#home:not(.dragging):has(.tile:is(:hover, .fake))::before { opacity: var(--spot, 0); transition-delay: 0s; }
+#home:not(.dragging):has(:is(body:not(.lite) .tile:hover, .tile.fake, .tile.dwell))::before { opacity: var(--spot, 0); transition-delay: 0s; }
 
 /* the tuning panel can sit on the right; the switches moved into it are plain buttons there */
 .tune.right { left: auto; right: 16px; }
