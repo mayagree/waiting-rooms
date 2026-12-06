@@ -123,7 +123,7 @@
   /* ---------- tuning (press D) ---------- */
   // persp: camera perspective in px (smaller = more extreme edges). radius: sphere radius in px.
   // spacing: degrees between rows (smaller = more, smaller tiles). fill: tile size inside its slot.
-  const tune = { persp: 1100, radius: 1300, spacing: 13, fill: 0.9, bright: 0.85, edgeDark: 0.5, zoom: 1, drag: 1, hoverSpeed: 1, keySpeed: 1, glide: 0.96, labelPx: 15, labelMargin: 22, hsPx: 17, lensOn: 0, lens: 90, lensPower: 3, crt: 0.18, vig: 0.35, vigSize: 0.55, vigHover: 0.35, vigFade: 1, vigFadeHover: 1, edgeBlurH: 10, dbHomeH: 0, edgeDarkH: 0.5, brightH: 0.85, homeVigH: 0, homeVigSizeH: 0.55, homeVigFadeH: 1, vigSizeHover: 0.55, glass: 0.08, corner: 14, edgeIn: 0.025, titlePx: 30, titleMargin: 18, exitPx: 16, defTitlePx: 30, defTextPx: 24, defMargin: 19, defY: 0, circleHover: 1.12, enterDim: 0.35, hoverDim: 0.4, hoverMs: 350, labelCrt: 0, uiScale: 1, gyro: 1, gyroSmooth: 0.6, hoverDwell: 800, gyroRoom: 1.5, roomZoom: 1.4, labelCrtAmt: 1, labelMarginCrt: 22, hoverDelay: 150, hsDot: 14, tileDot: 9, circlePx: 31, pagerDot: 24, menuPx: 24, panelMargin: 19, chMs: 700, chNoise: 0.8, chRoll: 0.5, chBlur: 10, edgeBlur: 10, edgeBlurRoom: 10, dbHome: 0, dbHomeN: 6, dbRoom: 0, dbRoomN: 6, defDark: 0, defAlpha: 0.94, homeVig: 0, homeVigSize: 0.55, homeVigFade: 1, defBlur: 0, defEdgeBlur: 0, defVig: 0, defVigSize: 0.55, zoomMs: 900, cursorOn: 1, cursorPx: 22, cursorOp: 0.45, cursorGrow: 1.6, loopFade: 2, volHome: 0.12, volPublic: 0.7, volClub: 0.7, wide: 0, widePower: 2 };
+  const tune = { persp: 1100, radius: 1300, spacing: 13, fill: 0.9, bright: 0.85, edgeDark: 0.5, zoom: 1, drag: 1, hoverSpeed: 1, keySpeed: 1, glide: 0.96, labelPx: 15, labelMargin: 22, hsPx: 17, lensOn: 0, lens: 90, lensPower: 3, crt: 0.18, vig: 0.35, vigSize: 0.55, vigHover: 0.35, vigFade: 1, vigFadeHover: 1, edgeBlurH: 10, dbHomeH: 0, edgeDarkH: 0.5, brightH: 0.85, homeVigH: 0, homeVigSizeH: 0.55, homeVigFadeH: 1, vigSizeHover: 0.55, glass: 0.08, corner: 14, edgeIn: 0.025, titlePx: 30, titleMargin: 18, exitPx: 16, defTitlePx: 30, defTextPx: 24, defMargin: 19, defY: 0, circleHover: 1.12, enterDim: 0.35, hoverDim: 0.4, hoverMs: 350, labelCrt: 0, uiScale: 1, gyro: 1, gyroSmooth: 0.6, gyroRoll: 1, hoverDwell: 800, gyroRoom: 1.5, roomZoom: 1.4, labelCrtAmt: 1, labelMarginCrt: 22, hoverDelay: 150, hsDot: 14, tileDot: 9, circlePx: 31, pagerDot: 24, menuPx: 24, panelMargin: 19, chMs: 700, chNoise: 0.8, chRoll: 0.5, chBlur: 10, edgeBlur: 10, edgeBlurRoom: 10, dbHome: 0, dbHomeN: 6, dbRoom: 0, dbRoomN: 6, defDark: 0, defAlpha: 0.94, homeVig: 0, homeVigSize: 0.55, homeVigFade: 1, defBlur: 0, defEdgeBlur: 0, defVig: 0, defVigSize: 0.55, zoomMs: 900, cursorOn: 1, cursorPx: 22, cursorOp: 0.45, cursorGrow: 1.6, loopFade: 2, volHome: 0.12, volPublic: 0.7, volClub: 0.7, wide: 0, widePower: 2 };
   // The sliders are remembered between reloads (kept in this browser only).
   const TUNE_KEY = 'waiting-rooms-tune-v1';
   const TUNE_DEFAULTS = { ...tune };
@@ -462,6 +462,7 @@
       ['uiScale', 'Screen size: UI scale (text, dots and margins; 1 = automatic)', 0.5, 2, 0.05],
       ['gyro', 'Phone motion: turning speed on the sphere (1 = 1:1 with the real turn)', 0.2, 4, 0.1],
       ['hoverDwell', 'Phone: dwell time before the hover effect starts on a tile (ms; 0 = instant)', 0, 2500, 50],
+      ['gyroRoll', 'Phone motion: keep the picture pinned in space when the phone rolls (0 = off, 1 = full)', 0, 1, 0.05],
       ['gyroSmooth', 'Phone motion: smoothness (higher = calmer, but lags a little behind)', 0, 0.95, 0.05],
       ['gyroRoom', 'Phone motion: turning speed inside rooms', 0.3, 5, 0.1],
       ['roomZoom', 'Room: zoom in (1 = picture fits the screen height)', 1, 3, 0.05],
@@ -773,6 +774,9 @@
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => tb.addEventListener(n, () => clearTimeout(t)));
       tb.addEventListener('click', (e) => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
     })();
+    if (LITE) document.addEventListener('pointerdown', (e) => {          // phone: a tap outside the panel closes it
+      if (box.classList.contains('open') && !box.contains(e.target) && !(e.target.closest && e.target.closest('#titleBtn'))) box.classList.remove('open');
+    }, true);
     window.addEventListener('keydown', (e) => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') && e.target.type !== 'range' && e.target.type !== 'checkbox';
       if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !typing) box.classList.toggle('open');
@@ -1067,7 +1071,12 @@
      rolling the phone between portrait and landscape changes nothing, because only the pointing direction is used.
      Dragging with a finger still works, and both add up (deltas are integrated, so nothing jumps). */
   const phoneButtons = [];                     // motion + full screen switches live inside the tuning panel (long press on the title)
-  const gyro = { on: false, h: null, e: null };
+  const gyro = { on: false, h: null, e: null, roll: null };
+  function paintRoll() {
+    const th = gyro.on && gyro.roll != null ? gyro.roll * tune.gyroRoll : 0, t = Math.abs(th) * Math.PI / 180;
+    const asp = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight), sc = Math.cos(t) + Math.sin(t) * asp;   // enlarge so the corners stay covered
+    for (const el of [document.getElementById('lens'), document.getElementById('room')]) { el.style.rotate = th ? th.toFixed(2) + 'deg' : ''; el.style.scale = th ? sc.toFixed(3) : ''; }
+  }
   const angDiff = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
   function onOrient(ev) {
     if (!gyro.on || ev.alpha == null || ev.beta == null) return;
@@ -1076,6 +1085,17 @@
     const y = -Math.sin(a) * Math.sin(g) + Math.cos(a) * Math.sin(b) * Math.cos(g);
     const z = -Math.cos(b) * Math.cos(g);
     const h = Math.atan2(x, y) / r, el = Math.asin(clamp(z, -1, 1)) / r;      // where the back of the phone points
+    // roll: how far the phone is turned around its own back axis (portrait <-> landscape); the picture turns the opposite way, so it stays pinned in space
+    if (Math.abs(el) < 80) {
+      const d = [x, y, z], ux = [Math.cos(a) * Math.cos(g) - Math.sin(a) * Math.sin(g) * Math.sin(b), Math.sin(a) * Math.cos(g) + Math.cos(a) * Math.sin(g) * Math.sin(b), -Math.sin(g) * Math.cos(b)];
+      const len = Math.hypot(d[0], d[1]) || 1, r0 = [d[1] / len, -d[0] / len, 0];                 // screen-right of a level camera: d x up
+      const u0 = [r0[1] * d[2] - r0[2] * d[1], r0[2] * d[0] - r0[0] * d[2], r0[0] * d[1] - r0[1] * d[0]];
+      const rl = Math.atan2(ux[0] * u0[0] + ux[1] * u0[1] + ux[2] * u0[2], ux[0] * r0[0] + ux[1] * r0[1] + ux[2] * r0[2]) / r;
+      const scrAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;     // the page itself already turned by this much (auto-rotate)
+      const rle = angDiff(rl, scrAngle);
+      gyro.roll = gyro.roll == null ? rle : gyro.roll + angDiff(rle, gyro.roll) * clamp(1 - tune.gyroSmooth, 0.1, 1);
+      paintRoll();
+    }
     if (gyro.h == null) { gyro.h = h; gyro.e = el; return; }
     const q = clamp(1 - tune.gyroSmooth, 0.03, 1), nh = gyro.h + angDiff(h, gyro.h) * q, ne = gyro.e + (el - gyro.e) * q;   // light smoothing
     let dh = angDiff(nh, gyro.h); const de = ne - gyro.e;
@@ -1092,7 +1112,7 @@
   }
   const motionBtn = document.createElement('button');
   motionBtn.type = 'button'; motionBtn.className = 'motion-btn';
-  const paintMotion = () => { motionBtn.textContent = gyro.on ? 'תנועת המכשיר: פועלת' : 'להפעיל תנועת מכשיר'; motionBtn.classList.toggle('on', gyro.on); };
+  const paintMotion = () => { motionBtn.textContent = gyro.on ? 'תנועת המכשיר: פועלת' : 'להפעיל תנועת מכשיר'; motionBtn.classList.toggle('on', gyro.on); paintRoll(); };
   // Motion is on by default. Android turns it on at once; iPhone needs one tap first (its permission prompt must follow a touch).
   const MOTION_KEY = 'waiting-rooms-motion';
   async function setMotion(on, fromTap) {
@@ -1113,7 +1133,7 @@
   fsBtn.type = 'button'; fsBtn.className = 'motion-btn fs-btn'; fsBtn.textContent = 'מסך מלא';
   fsBtn.addEventListener('click', () => {
     const d = document, el = d.documentElement;
-    if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) { /* not supported */ } }).catch(() => {});   // lock the layout so the picture can stay pinned in space
   });
   const standalone = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
   if (LITE && !standalone && document.documentElement.requestFullscreen) {
