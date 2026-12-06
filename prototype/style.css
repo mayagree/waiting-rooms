@@ -507,4 +507,4 @@ body.lite #home .blur-edge i:nth-child(2) { --k: 0.8;  --m0: 55%; --m1: 85%; }
 body.lite #home .blur-edge i:nth-child(3) { --k: 1.5;  --m0: 70%; --m1: 100%; }
 
 /* phone: the room name appears right away with the focus */
-body.lite .tile-label { transition-duration: 0.12s; }
+body.lite .tile-label { transition: opacity var(--spot-ms, 200ms) ease; }   /* same timing as the dimming: one single step */

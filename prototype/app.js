@@ -1151,7 +1151,7 @@
       const bx = best ? best.getBoundingClientRect() : null, cx = bx ? bx.left + bx.width / 2 : 0, cy = bx ? bx.top + bx.height / 2 : 0;
       const moved = best && best === cur ? Math.hypot(cx - lastX, cy - lastY) : 0, off = best ? bd : 0;
       lastX = cx; lastY = cy;
-      if (best && best === cur && (moved > bw * 0.1 || (dwellTile && off > bw * 0.28))) {   // scrolling away: drop the focus and start counting again
+      if (best && best === cur && (dwellTile ? (moved > bw * 0.3 || off > bw * 0.42) : moved > bw * 0.15)) {   // hysteresis: small jitter never toggles the focus   // scrolling away: drop the focus and start counting again
         since = performance.now(); if (dwellTile) { dwellOff(); realHover = false; syncHover(); }
         return;
       }
