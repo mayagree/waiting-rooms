@@ -123,7 +123,7 @@
   /* ---------- tuning (press D) ---------- */
   // persp: camera perspective in px (smaller = more extreme edges). radius: sphere radius in px.
   // spacing: degrees between rows (smaller = more, smaller tiles). fill: tile size inside its slot.
-  const tune = { persp: 1100, radius: 1300, spacing: 13, fill: 0.9, bright: 0.85, edgeDark: 0.5, zoom: 1, drag: 1, hoverSpeed: 1, keySpeed: 1, glide: 0.96, labelPx: 15, labelMargin: 22, hsPx: 17, lensOn: 0, lens: 90, lensPower: 3, crt: 0.18, vig: 0.35, vigSize: 0.55, vigHover: 0.35, vigFade: 1, vigFadeHover: 1, edgeBlurH: 10, dbHomeH: 0, edgeDarkH: 0.5, brightH: 0.85, homeVigH: 0, homeVigSizeH: 0.55, homeVigFadeH: 1, vigSizeHover: 0.55, glass: 0.08, corner: 14, edgeIn: 0.025, titlePx: 30, titleMargin: 18, exitPx: 16, defTitlePx: 30, defTextPx: 24, defMargin: 19, defY: 0, circleHover: 1.12, enterDim: 0.35, hoverDim: 0.4, hoverMs: 350, labelCrt: 0, uiScale: 1, gyro: 1, gyroSmooth: 0.6, gyroRoom: 1.5, roomZoom: 1.4, labelCrtAmt: 1, labelMarginCrt: 22, hoverDelay: 150, hsDot: 14, tileDot: 9, circlePx: 31, pagerDot: 24, menuPx: 24, panelMargin: 19, chMs: 700, chNoise: 0.8, chRoll: 0.5, chBlur: 10, edgeBlur: 10, edgeBlurRoom: 10, dbHome: 0, dbHomeN: 6, dbRoom: 0, dbRoomN: 6, defDark: 0, defAlpha: 0.94, homeVig: 0, homeVigSize: 0.55, homeVigFade: 1, defBlur: 0, defEdgeBlur: 0, defVig: 0, defVigSize: 0.55, zoomMs: 900, cursorOn: 1, cursorPx: 22, cursorOp: 0.45, cursorGrow: 1.6, loopFade: 2, volHome: 0.12, volPublic: 0.7, volClub: 0.7, wide: 0, widePower: 2 };
+  const tune = { persp: 1100, radius: 1300, spacing: 13, fill: 0.9, bright: 0.85, edgeDark: 0.5, zoom: 1, drag: 1, hoverSpeed: 1, keySpeed: 1, glide: 0.96, labelPx: 15, labelMargin: 22, hsPx: 17, lensOn: 0, lens: 90, lensPower: 3, crt: 0.18, vig: 0.35, vigSize: 0.55, vigHover: 0.35, vigFade: 1, vigFadeHover: 1, edgeBlurH: 10, dbHomeH: 0, edgeDarkH: 0.5, brightH: 0.85, homeVigH: 0, homeVigSizeH: 0.55, homeVigFadeH: 1, vigSizeHover: 0.55, glass: 0.08, corner: 14, edgeIn: 0.025, titlePx: 30, titleMargin: 18, exitPx: 16, defTitlePx: 30, defTextPx: 24, defMargin: 19, defY: 0, circleHover: 1.12, enterDim: 0.35, hoverDim: 0.4, hoverMs: 350, labelCrt: 0, uiScale: 1, gyro: 1, gyroSmooth: 0.6, hoverDwell: 800, gyroRoom: 1.5, roomZoom: 1.4, labelCrtAmt: 1, labelMarginCrt: 22, hoverDelay: 150, hsDot: 14, tileDot: 9, circlePx: 31, pagerDot: 24, menuPx: 24, panelMargin: 19, chMs: 700, chNoise: 0.8, chRoll: 0.5, chBlur: 10, edgeBlur: 10, edgeBlurRoom: 10, dbHome: 0, dbHomeN: 6, dbRoom: 0, dbRoomN: 6, defDark: 0, defAlpha: 0.94, homeVig: 0, homeVigSize: 0.55, homeVigFade: 1, defBlur: 0, defEdgeBlur: 0, defVig: 0, defVigSize: 0.55, zoomMs: 900, cursorOn: 1, cursorPx: 22, cursorOp: 0.45, cursorGrow: 1.6, loopFade: 2, volHome: 0.12, volPublic: 0.7, volClub: 0.7, wide: 0, widePower: 2 };
   // The sliders are remembered between reloads (kept in this browser only).
   const TUNE_KEY = 'waiting-rooms-tune-v1';
   const TUNE_DEFAULTS = { ...tune };
@@ -461,6 +461,7 @@
       ['loopFade', 'Sound loops: fade in and out at the loop point (seconds, 0 = hard loop)', 0, 8, 0.25],
       ['uiScale', 'Screen size: UI scale (text, dots and margins; 1 = automatic)', 0.5, 2, 0.05],
       ['gyro', 'Phone motion: turning speed on the sphere (1 = 1:1 with the real turn)', 0.2, 4, 0.1],
+      ['hoverDwell', 'Phone: dwell time before the hover effect starts on a tile (ms; 0 = instant)', 0, 2500, 50],
       ['gyroSmooth', 'Phone motion: smoothness (higher = calmer, but lags a little behind)', 0, 0.95, 0.05],
       ['gyroRoom', 'Phone motion: turning speed inside rooms', 0.3, 5, 0.1],
       ['roomZoom', 'Room: zoom in (1 = picture fits the screen height)', 1, 3, 0.05],
@@ -978,8 +979,18 @@
     updateTiles();
     paintTileShape();
   }
-  wall.addEventListener('pointerover', (e) => { if (e.target.closest && e.target.closest('.tile')) { realHover = true; syncHover(); } });
-  wall.addEventListener('pointerout', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tile'))) { realHover = false; syncHover(); } });
+  let dwellT = 0, dwellTile = null;                      // phone: the hover effect starts only after staying on one tile
+  const dwellOff = () => { clearTimeout(dwellT); dwellT = 0; dwellTile = null; };
+  wall.addEventListener('pointerover', (e) => {
+    const tl = e.target.closest && e.target.closest('.tile');
+    if (!tl) return;
+    const ms = LITE ? tune.hoverDwell : 0;
+    if (!ms) { realHover = true; syncHover(); return; }
+    if (tl === dwellTile) return;
+    dwellOff(); realHover = false; syncHover(); dwellTile = tl;
+    dwellT = setTimeout(() => { dwellT = 0; realHover = true; syncHover(); }, ms);
+  });
+  wall.addEventListener('pointerout', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tile'))) { dwellOff(); realHover = false; syncHover(); } });
   const tileData = (el) => tiles.find((t) => t.el === el);
 
   // Drag, throw and scroll to turn the world, like a hamster in a ball.
