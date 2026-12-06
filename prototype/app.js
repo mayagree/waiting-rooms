@@ -134,6 +134,11 @@
   const qLite = new URLSearchParams(location.search).get('lite');
   const LITE = qLite != null ? qLite === '1' : (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900) || /Mobi|Android/i.test(navigator.userAgent);
   document.body.classList.toggle('lite', LITE);
+  if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
+    let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
+    const lt = { fill: 0.6, gyroSmooth: 0.85 };
+    for (const k in lt) if (!(k in own)) tune[k] = lt[k];
+  }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
   // Optical (barrel) lens distortion over the whole wall: an SVG displacement map squeezes the edges.
   function buildLens() {
@@ -1077,7 +1082,7 @@
   let lastOri = '';
   function followPhone(rl) {
     if (!document.fullscreenElement || !screen.orientation || !screen.orientation.lock) return;
-    const a = Math.abs(rl), want = a < 35 ? 'portrait-primary' : a > 55 && a < 125 ? (rl > 0 ? 'landscape-primary' : 'landscape-secondary') : '';
+    const a = Math.abs(rl), want = a < 30 ? 'portrait-primary' : a > 60 && a < 120 ? (rl > 0 ? 'landscape-primary' : 'landscape-secondary') : '';
     if (!want || want === lastOri) return;
     lastOri = want;
     screen.orientation.lock(want).catch(() => { lastOri = ''; });
@@ -1085,6 +1090,7 @@
   function paintRoll() {
     const th = gyro.on && gyro.roll != null ? gyro.roll * tune.gyroRoll : 0, t = Math.abs(th) * Math.PI / 180;
     const asp = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight), sc = Math.cos(t) + Math.sin(t) * asp;   // enlarge so the corners stay covered
+    const key = th.toFixed(1); if (paintRoll.k === key) return; paintRoll.k = key;      // touch the DOM only when the turn really changes
     for (const el of [document.getElementById('lens'), document.getElementById('room')]) { el.style.rotate = th ? th.toFixed(2) + 'deg' : ''; el.style.scale = th ? sc.toFixed(3) : ''; }
   }
   const angDiff = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
@@ -1104,7 +1110,9 @@
       const scrAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;     // the page itself already turned by this much (auto-rotate)
       followPhone(rl);
       const rle = angDiff(rl, scrAngle);
-      gyro.roll = gyro.roll == null ? rle : gyro.roll + angDiff(rle, gyro.roll) * clamp(1 - tune.gyroSmooth, 0.1, 1);
+      // dead zone: the picture only turns when the phone is really held sideways (it snaps to 0 / 90 / -90, never follows small tilts)
+      if (gyro.roll == null) gyro.roll = Math.round(rle / 90) * 90;
+      else if (Math.abs(angDiff(rle, gyro.roll)) > 62) gyro.roll = Math.round(rle / 90) * 90;
       paintRoll();
     }
     if (gyro.h == null) { gyro.h = h; gyro.e = el; return; }

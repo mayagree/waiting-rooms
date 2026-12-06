@@ -491,3 +491,6 @@ body.lite .tune input[type="range"] { touch-action: pan-y; }
 /* inside the tuning panel the phone buttons are normal, readable buttons at the very top */
 .tune .phone-top .motion-btn { position: static; transform: none; opacity: 1; color: #fff; padding: 9px 14px; font-size: 14px; flex: 1 1 auto; }
 .tune .phone-top .motion-btn.on { background: rgba(255,255,255,.22); }
+
+/* phone: turning the picture when the phone is held sideways is one smooth move, not a stream of tiny repaints */
+body.lite #lens, body.lite #room { transition: rotate 0.45s ease, scale 0.45s ease; }
