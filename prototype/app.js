@@ -136,7 +136,7 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    const lt = { fill: 0.55, zoom: 1, labelPx: 24, gyroSmooth: 0.85, hoverDwell: 1500 };
+    const lt = { fill: 0.55, zoom: 1, labelPx: 24, homeVig: 0.28, homeVigH: 0.6, gyroSmooth: 0.85, hoverDwell: 1500 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
@@ -902,6 +902,7 @@
   function paintHoverMix() {
     const r = document.documentElement.style;
     const v = mix(tune.homeVig, tune.homeVigH), sz = mix(tune.homeVigSize, tune.homeVigSizeH), fd = mix(tune.homeVigFade, tune.homeVigFadeH);
+    r.setProperty('--focus', hov.toFixed(3));                 // 0..1: how much the focus effect is on (phone edge blur follows it)
     r.setProperty('--home-vig', v.toFixed(3));
     r.setProperty('--home-vig-size', sz.toFixed(3));
     r.setProperty('--home-vig-end', (sz * 100 + (1 - sz) * 100 * fd).toFixed(2) + '%');
@@ -1141,12 +1142,19 @@
   // phone: the room you are looking at is the one nearest the middle of the screen (no finger needed: you aim with the phone).
   // Staying on the same room for the dwell time starts the hover effect and shows its name; moving on to another one ends it.
   if (LITE) {
-    let cur = null, since = 0;
+    let cur = null, since = 0, lastX = 0, lastY = 0;
     setInterval(() => {
       if (state.view !== 'home' || state.definerOpen || dragging) { if (cur) { cur = null; dwellOff(); realHover = false; syncHover(); } return; }
       let best = null, bd = 1e9, bw = 0;
       for (const t of tiles) { const b = t.el.getBoundingClientRect(); if (!b.width) continue; const d = Math.hypot(b.left + b.width / 2 - innerWidth / 2, b.top + b.height / 2 - innerHeight / 2); if (d < bd) { bd = d; best = t.el; bw = b.width; } }
       if (best && bd > bw * 0.5) best = null;                    // nothing really in the middle
+      const bx = best ? best.getBoundingClientRect() : null, cx = bx ? bx.left + bx.width / 2 : 0, cy = bx ? bx.top + bx.height / 2 : 0;
+      const moved = best && best === cur ? Math.hypot(cx - lastX, cy - lastY) : 0, off = best ? bd : 0;
+      lastX = cx; lastY = cy;
+      if (best && best === cur && (moved > bw * 0.1 || (dwellTile && off > bw * 0.28))) {   // scrolling away: drop the focus and start counting again
+        since = performance.now(); if (dwellTile) { dwellOff(); realHover = false; syncHover(); }
+        return;
+      }
       if (best !== cur) {
         cur = best; since = performance.now();
         dwellOff(); realHover = false; syncHover();

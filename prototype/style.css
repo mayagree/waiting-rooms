@@ -494,3 +494,14 @@ body.lite .tune input[type="range"] { touch-action: pan-y; }
 
 /* phone: turning the picture when the phone is held sideways is one smooth move, not a stream of tiny repaints */
 body.lite #lens, body.lite #room { transition: rotate 0.45s ease, scale 0.45s ease; }
+
+/* phone, home: soft blurred edges all the time, stronger while a room is in focus (--focus 0..1 is set by app.js) */
+body.lite #home .blur-edge { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: calc(0.4 + 0.6 * var(--focus, 0)); }
+body.lite #home .blur-edge i {
+  position: absolute; inset: 0;
+  backdrop-filter: blur(calc(var(--edge-blur, 10) * var(--k) * 1px)); -webkit-backdrop-filter: blur(calc(var(--edge-blur, 10) * var(--k) * 1px));
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1)); mask-image: radial-gradient(ellipse at center, transparent var(--m0), #000 var(--m1));
+}
+body.lite #home .blur-edge i:nth-child(1) { --k: 0.35; --m0: 40%; --m1: 70%; }
+body.lite #home .blur-edge i:nth-child(2) { --k: 0.8;  --m0: 55%; --m1: 85%; }
+body.lite #home .blur-edge i:nth-child(3) { --k: 1.5;  --m0: 70%; --m1: 100%; }
