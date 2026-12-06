@@ -1082,6 +1082,18 @@
     } else gyro.on = false;
     paintMotion();
   });
+  // full screen without the browser bars: a button (Android and desktop browsers); on iPhone use "Add to Home Screen" instead
+  const fsBtn = document.createElement('button');
+  fsBtn.type = 'button'; fsBtn.className = 'motion-btn fs-btn'; fsBtn.textContent = 'מסך מלא';
+  fsBtn.addEventListener('click', () => {
+    const d = document, el = d.documentElement;
+    if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  });
+  const standalone = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  if (LITE && !standalone && document.documentElement.requestFullscreen) {
+    document.querySelector('.hud').append(fsBtn);
+    document.addEventListener('fullscreenchange', () => { fsBtn.textContent = document.fullscreenElement ? 'יציאה ממסך מלא' : 'מסך מלא'; });
+  }
   if ('DeviceOrientationEvent' in window && (navigator.maxTouchPoints > 0 || /Mobi|Android/i.test(navigator.userAgent))) {
     window.addEventListener('deviceorientation', onOrient);
     document.querySelector('.hud').append(motionBtn);
