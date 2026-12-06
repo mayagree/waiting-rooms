@@ -11,14 +11,14 @@
 
   /* ---------- data ---------- */
   const TILES = [
-    { id: 'post-office',     name: 'דואר ישראל',       img: '../images/web/post-office.jpg' },
-    { id: 'car-traffic',     name: 'פקק',               img: '../images/car-traffic.jpg' },
-    { id: 'doctors-office',  name: 'קופת חולים',        img: '../images/web/doctors-office.jpg' },
+    { id: 'post-office',     name: 'דואר ישראל',       img: '../images/web/post-office.webp' },
+    { id: 'car-traffic',     name: 'פקק',               img: '../images/web/car-traffic.webp' },
+    { id: 'doctors-office',  name: 'קופת חולים',        img: '../images/web/doctors-office.webp' },
     { id: 'airport-gate',    name: 'גייט בטרמינל',      img: '../images/airport-gate.webp' },
-    { id: 'public-bathroom', name: 'שירותים ציבוריים',  img: '../images/web/public-bathroom-360.jpg', enterable: true },
-    { id: 'elevator',        name: 'מעלית',             img: '../images/elevator.jpg' },
-    { id: 'carwash',         name: 'שטיפת רכב',         img: '../images/carwash.jpg' },
-    { id: 'car-test',        name: 'טסט נהיגה',         img: '../images/car-test.jpg' },
+    { id: 'public-bathroom', name: 'שירותים ציבוריים',  img: '../images/web/public-bathroom-360.webp', enterable: true },
+    { id: 'elevator',        name: 'מעלית',             img: '../images/web/elevator.webp' },
+    { id: 'carwash',         name: 'שטיפת רכב',         img: '../images/web/carwash.webp' },
+    { id: 'car-test',        name: 'טסט נהיגה',         img: '../images/web/car-test.webp' },
     { id: 'atm',             name: 'כספומט',            img: '../images/atm.webp' },
   ];
 
@@ -29,7 +29,7 @@
       {
         id: 'public',
         label: 'שירותים ציבוריים',
-        image: '../images/web/public-bathroom-360.jpg',
+        image: '../images/web/public-bathroom-360.webp',
         sound: 'public',
         metrics: { mood: 0.4, patience: 0.55, time: 0.3 },
         hotspots: [
@@ -41,7 +41,7 @@
       {
         id: 'club',
         label: 'שירותי מועדון',
-        image: '../images/web/nightclub-bathroom-360.jpg',
+        image: '../images/web/nightclub-bathroom-360.webp',
         sound: 'club',
         metrics: { mood: 0.75, patience: 0.3, time: 0.65 },
         hotspots: [
