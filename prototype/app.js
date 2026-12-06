@@ -136,7 +136,7 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    const lt = { fill: 0.6, zoom: 1.7, gyroSmooth: 0.85, hoverDwell: 1500 };
+    const lt = { fill: 0.55, zoom: 1, gyroSmooth: 0.85, hoverDwell: 1500 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
@@ -887,7 +887,10 @@
 
   // Zoom scales the camera distance and the sphere together, so tiles grow while their gaps and angles stay.
   // small screens: the whole sphere is scaled down so tiles are not bigger than the screen (tiles, gaps and angles keep their proportions)
-  const screenFit = () => clamp(Math.max(window.innerWidth * 0.33, Math.min(window.innerWidth * 0.68, 285)) / 442, 0.4, 1);
+  // phone: size the tile itself, as a share of the screen (92% of the narrower fit, wide 3:2 tiles), so portrait and landscape both get near-full-screen tiles;
+  // the "tile size in its slot" slider then only changes the white gaps
+  const screenFit = () => LITE ? clamp(Math.min(window.innerWidth * 0.92, window.innerHeight * 0.92 * 1.5) / (385 * tune.fill * tune.zoom), 0.2, 3)
+    : clamp(Math.max(window.innerWidth * 0.33, Math.min(window.innerWidth * 0.68, 285)) / 442, 0.4, 1);
   const effP = () => tune.persp * tune.zoom * screenFit();
   const effR = () => tune.radius * tune.zoom * screenFit();
   function paintWall(extraZ = 0) { wall.style.transform = `translateZ(${effP() + extraZ}px)`; }
