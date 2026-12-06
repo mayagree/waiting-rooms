@@ -136,7 +136,7 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    const lt = { fill: 0.55, zoom: 1, labelPx: 24, homeVig: 0.28, homeVigH: 0.6, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
+    const lt = { fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.28, homeVigH: 0.6, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
@@ -889,7 +889,7 @@
   // small screens: the whole sphere is scaled down so tiles are not bigger than the screen (tiles, gaps and angles keep their proportions)
   // phone: size the tile itself, as a share of the screen (92% of the narrower fit, wide 3:2 tiles), so portrait and landscape both get near-full-screen tiles;
   // the "tile size in its slot" slider then only changes the white gaps
-  const screenFit = () => LITE ? clamp(Math.min(window.innerWidth * 0.92, window.innerHeight * 0.92 * 1.5) / (385 * tune.fill * tune.zoom), 0.2, 3)
+  const screenFit = () => LITE ? clamp((window.innerHeight > window.innerWidth ? window.innerWidth * 1.0 : Math.min(window.innerWidth * 0.92, window.innerHeight * 0.92 * 1.5)) / (385 * tune.fill * tune.zoom), 0.2, 3)
     : clamp(Math.max(window.innerWidth * 0.33, Math.min(window.innerWidth * 0.68, 285)) / 442, 0.4, 1);
   const effP = () => tune.persp * tune.zoom * screenFit();
   const effR = () => tune.radius * tune.zoom * screenFit();
@@ -991,6 +991,12 @@
     paintWall();
     updateTiles();
     paintTileShape();
+    if (!buildWall.shown) {                                       // first build: no half-loaded pictures; show everything together once ready
+      buildWall.shown = true;
+      wall.style.opacity = '0';
+      const ready = (async () => { try { await computeCrt(); await Promise.all([...wall.querySelectorAll('.tile-img')].map((im) => (im.decode ? im.decode().catch(() => {}) : 0))); } catch (e) { /* show anyway */ } })();
+      Promise.race([ready, new Promise((r) => setTimeout(r, 4000))]).then(() => { wall.style.transition = 'opacity 0.5s ease'; wall.style.opacity = ''; });
+    }
   }
   let dwellT = 0, dwellTile = null;                      // phone: the hover effect starts only after staying on one tile
   const dwellOff = () => { clearTimeout(dwellT); dwellT = 0; if (dwellTile) dwellTile.classList.remove('dwell'); dwellTile = null; };
