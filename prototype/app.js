@@ -11,7 +11,7 @@
 
   /* ---------- data ---------- */
   const TILES = [
-    { id: 'post-office',     name: 'דואר ישראל',       img: '../images/web/post-office.webp' },
+    { id: 'post-office',     name: 'דואר ישראל',       img: '../images/web/post-office-360.webp', enterable: true },
     { id: 'car-traffic',     name: 'פקק',               img: '../images/web/car-traffic.webp' },
     { id: 'doctors-office',  name: 'קופת חולים',        img: '../images/web/doctors-office.webp' },
     { id: 'airport-gate',    name: 'גייט בטרמינל',      img: '../images/airport-gate.webp' },
@@ -23,35 +23,71 @@
   ];
 
   // Draft copy for hotspots and metrics: placeholders until the real texts are written.
-  const BATHROOM = {
-    startX: 0.55,
-    variations: [
-      {
-        id: 'public',
-        label: 'שירותים ציבוריים',
-        image: '../images/web/public-bathroom-360.webp',
-        sound: 'public',
-        metrics: { mood: 0.4, patience: 0.55, time: 0.3 },
-        hotspots: [
-          { x: 0.93, y: 0.52, title: 'תא תפוס', text: 'הדלת סגורה ואין לדעת כמה זמן ייקח' },
-          { x: 0.642, y: 0.56, title: 'מייבש ידיים', text: 'רעש קצר שקוטע את השקט' },
-          { x: 0.45, y: 0.36, title: 'מראה', text: 'מביטים בעצמנו כדי להעביר את הזמן' },
-        ],
-      },
-      {
-        id: 'club',
-        label: 'שירותי מועדון',
-        image: '../images/web/nightclub-bathroom-360.webp',
-        sound: 'club',
-        metrics: { mood: 0.75, patience: 0.3, time: 0.65 },
-        hotspots: [
-          { x: 0.93, y: 0.55, title: 'תא תפוס', text: 'עומדים בתור, והמוזיקה נשמעת מבעד לקיר' },
-          { x: 0.57, y: 0.4, title: 'מראה', text: 'בודקים איך נראים, שוב' },
-          { x: 0.6, y: 0.64, title: 'דלפק הכיורים', text: 'עוצרים לרגע לסדר את עצמנו' },
-        ],
-      },
-    ],
+  // Each room: panorama variations, hotspots (only where a thing in the room carries meaning), metrics 0..1, and an optional aid picture.
+  const ROOMS = {
+    'public-bathroom': {
+      startX: 0.55,
+      variations: [
+        {
+          id: 'public',
+          label: 'שירותים ציבוריים',
+          image: '../images/web/public-bathroom-360.webp',
+          sound: 'public',
+          metrics: { mood: 0.4, patience: 0.55, time: 0.3 },
+          notes: { mood: 'מכווצים, מנסים לא להתבלט', patience: 'מחזיקה, כי אין ברירה', time: 'לא ידוע: הדלת סגורה' },
+          hotspots: [],
+        },
+        {
+          id: 'club',
+          label: 'שירותי מועדון',
+          image: '../images/web/nightclub-bathroom-360.webp',
+          sound: 'club',
+          metrics: { mood: 0.75, patience: 0.3, time: 0.65 },
+          notes: { mood: 'מרוממים, הערב עוד בהתחלה', patience: 'קצרה: מחכים לחזור לרחבה', time: 'כמה שירים, לא יותר' },
+          info: {
+            place: 'תא אחד, תור אחד, ומוזיקה שנשמעת דרך הקיר. ההמתנה כאן היא חלק מהערב ולא הפסקה ממנו.',
+            about: 'הפעם הזמן נמדד בשירים. מי שיוצא מהתא יודע בדיוק איזה שיר הוא החמיץ.',
+          },
+          hotspots: [],
+        },
+      ],
+    },
+    'post-office': {
+      startX: 0.47,
+      aid: '../images/web/items/queue-ticket-post-office.webp',
+      variations: [
+        {
+          id: 'post',
+          label: 'דואר ישראל',
+          image: '../images/web/post-office-360.webp',
+          sound: 'post',
+          metrics: { mood: 0.35, patience: 0.4, time: 0.7 },
+          notes: { mood: 'מתוח, עם הקלה קטנה בכל קריאה', patience: 'נגמרת בערך סביב המספר החמישי', time: 'כ-25 דקות, לפי המסך' },
+          hotspots: [
+            { x: 0.463, y: 0.33, title: 'מסך התור', text: 'המסך משקף לי את מצב התור: איזה מספר נקרא עכשיו, וכמה מספרים נשארו לפניי' },
+            { x: 0.072, y: 0.58, title: 'עמדת המספרים', text: 'העמדה שבה לוקחים מספר נותנת לי פריט מעקב: פתק ביד שמייצג את מקומי בתור' },
+            { x: 0.566, y: 0.385, title: 'שעון', text: 'השעון נותן לי לדעת כמה זמן כבר עבר מאז שהגעתי' },
+            { x: 0.41, y: 0.54, title: 'האנשים בתור', text: 'כמות האנשים שנראית בעין גורמת לי להבין מה העומס, ומתי תורי יגיע בערך' },
+            { x: 0.43, y: 0.8, title: 'ספסלים', text: 'מי שיושב יודע שההמתנה תיקח זמן, ולכן הישיבה מסמנת שאין טעם למהר' },
+          ],
+        },
+      ],
+    },
   };
+  // Section texts of the info panel (draft copy). A variation can override single sections through its own `info`.
+  ROOMS['public-bathroom'].info = {
+    place: 'חלל קטן ומשותף שאף אחד לא בוחר להישאר בו. ההמתנה כאן היא תור לתא, ולכן היא נעשית בשקט ובלי לדבר.',
+    about: 'משך ההמתנה לא ידוע, כי הדלת סגורה. אפשר לשמוע, אי אפשר לראות. מביטים במראה, בברז, ברצפה.',
+    feel: 'המתנה פרטית מול אנשים זרים: מתעסקים בטלפון, מסדרים שיער, מעמידים פנים שלא מחכים.',
+    extra: 'בתור לשירותים כמעט אף אחד לא מדבר, גם כשכולם מחכים לאותו דבר.',
+  };
+  ROOMS['public-bathroom'].variations[1].info.feel = 'חצי המתנה וחצי חגיגה: מי שבתור מדבר עם הזרים שלידו, ומי שבתא יודע שמחכים לו.';
+  ROOMS['public-bathroom'].variations[1].info.extra = 'התור לתא נמדד לפי הבס מבעד לקיר ולא לפי השעון.';
+  ROOMS['post-office'].info = {
+    feel: 'ההמתנה כאן היא בין מספר למספר: מסתכלים על המסך, בודקים שוב את הפתק ומנסים לנחש מתי יגיע התור.',
+  };
+  const INFO_HEADS = [['place', 'הגדרת המקום'], ['about', 'קצת עליו'], ['feel', 'על החוויה'], ['sit', 'סיטואציות'], ['extra', 'מידע שלא חשבתי עליו']];
+  let ROOM = ROOMS['public-bathroom'];
 
   /* ---------- state ---------- */
   const state = {
@@ -123,7 +159,7 @@
   /* ---------- tuning (press D) ---------- */
   // persp: camera perspective in px (smaller = more extreme edges). radius: sphere radius in px.
   // spacing: degrees between rows (smaller = more, smaller tiles). fill: tile size inside its slot.
-  const tune = { persp: 1100, radius: 1300, spacing: 13, fill: 0.9, bright: 0.85, edgeDark: 0.5, zoom: 1, drag: 1, hoverSpeed: 1, keySpeed: 1, glide: 0.96, labelPx: 15, labelMargin: 22, hsPx: 17, lensOn: 0, lens: 90, lensPower: 3, crt: 0.18, vig: 0.35, vigSize: 0.55, vigHover: 0.35, vigFade: 1, vigFadeHover: 1, edgeBlurH: 10, dbHomeH: 0, edgeDarkH: 0.5, brightH: 0.85, homeVigH: 0, homeVigSizeH: 0.55, homeVigFadeH: 1, vigSizeHover: 0.55, glass: 0.08, corner: 14, edgeIn: 0.025, titlePx: 30, titleMargin: 18, exitPx: 16, defTitlePx: 30, defTextPx: 24, defMargin: 19, defY: 0, circleHover: 1.12, enterDim: 0.35, hoverDim: 0.4, hoverMs: 350, labelCrt: 0, uiScale: 1, gyro: 1, gyroSmooth: 0.6, gyroRoll: 1, hoverDwell: 1500, gyroRoom: 1.5, roomZoom: 1.4, labelCrtAmt: 1, labelMarginCrt: 22, hoverDelay: 150, hsDot: 14, tileDot: 9, circlePx: 31, pagerDot: 24, menuPx: 24, panelMargin: 19, chMs: 700, chNoise: 0.8, chRoll: 0.5, chBlur: 10, edgeBlur: 10, edgeBlurRoom: 10, dbHome: 0, dbHomeN: 6, dbRoom: 0, dbRoomN: 6, defDark: 0, defAlpha: 0.94, homeVig: 0, homeVigSize: 0.55, homeVigFade: 1, defBlur: 0, defEdgeBlur: 0, defVig: 0, defVigSize: 0.55, zoomMs: 900, cursorOn: 1, cursorPx: 22, cursorOp: 0.45, cursorGrow: 1.6, loopFade: 2, volHome: 0.12, volPublic: 0.7, volClub: 0.7, wide: 0, widePower: 2 };
+  const tune = { persp: 1100, radius: 1300, spacing: 13, fill: 0.9, bright: 0.85, edgeDark: 0.5, zoom: 1, drag: 1, hoverSpeed: 1, keySpeed: 1, glide: 0.96, labelPx: 15, labelMargin: 22, hsPx: 17, lensOn: 0, lens: 90, lensPower: 3, crt: 0.18, vig: 0.35, vigSize: 0.55, vigHover: 0.35, vigFade: 1, vigFadeHover: 1, edgeBlurH: 10, dbHomeH: 0, edgeDarkH: 0.5, brightH: 0.85, homeVigH: 0, homeVigSizeH: 0.55, homeVigFadeH: 1, vigSizeHover: 0.55, glass: 0.08, corner: 14, edgeIn: 0.025, titlePx: 30, titleMargin: 18, exitPx: 22, defTitlePx: 30, defTextPx: 24, defMargin: 19, defY: 0, circleHover: 1.12, enterDim: 0.35, hoverDim: 0.4, hoverMs: 350, labelCrt: 0, uiScale: 1, gyro: 1, gyroSmooth: 0.6, gyroRoll: 1, hoverDwell: 1500, gyroRoom: 1.5, roomZoom: 1.4, labelCrtAmt: 1, labelMarginCrt: 22, labelGap: 0.75, tileSame: 0, labelTopAdj: 0, hoverDelay: 150, hsDot: 14, tileDot: 9, circlePx: 31, exitDot: 31, exitMatch: 1, pagerMatch: 0, pagerDot: 24, menuPx: 22, panelNudge: 0, panelTop: 96, secGap: 26, headGap: 8, bodyPx: 17, lineH: 1.5,  chMs: 700, chNoise: 0.8, chRoll: 0.5, chBlur: 10, edgeBlur: 10, edgeBlurRoom: 10, dbHome: 0, dbHomeN: 6, dbRoom: 0, dbRoomN: 6, defDark: 0, defAlpha: 0.3, homeVig: 0, homeVigSize: 0.55, homeVigFade: 1, defBlur: 18, defEdgeBlur: 14, defVig: 0.6, defVigSize: 0.4, zoomMs: 900, cursorOn: 1, cursorPx: 22, cursorOp: 0.45, cursorGrow: 1.6, loopFade: 2, volHome: 0.12, volPublic: 0.7, volClub: 0.7, wide: 0, widePower: 2, wideHome: 120 };
   // The sliders are remembered between reloads (kept in this browser only).
   const TUNE_KEY = 'waiting-rooms-tune-v1';
   const TUNE_DEFAULTS = { ...tune };
@@ -136,7 +172,8 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    const lt = { fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
+    try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json', false); x.send(); if (x.status === 200) own = { ...JSON.parse(x.responseText), ...own }; } catch (e) { /* no file */ }   // the shared look in settings.json beats the phone defaults too
+    const lt = { gyro: 0.7, gyroRoom: 1.1, drag: 0.8, fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
@@ -173,29 +210,49 @@
   }
   // Wide-angle lens in rooms: the picture is stretched horizontally, more and more toward the sides.
   function buildWide() {
-    const el = document.getElementById('panoView');
-    if (!el) return;
-    const on = tune.wide > 0;
-    el.classList.toggle('wide', on);
-    if (!on) return;
-    const W = window.innerWidth, H = window.innerHeight, m = Math.ceil(tune.wide) + 30;
-    const f = document.getElementById('wide-f'), img = document.getElementById('wideMap');
-    for (const n of [f, img]) { n.setAttribute('x', -m); n.setAttribute('y', -m); n.setAttribute('width', W + 2 * m); n.setAttribute('height', H + 2 * m); }
-    const N = 256, c = document.createElement('canvas');
-    c.width = N; c.height = 2;
-    const ctx = c.getContext('2d'), data = ctx.createImageData(N, 2);
-    for (let i = 0; i < N; i++) {
-      const u = ((i / (N - 1)) * (W + 2 * m) - m - W / 2) / (W / 2);       // -1..1 across the screen
-      const k = Math.sign(u) * Math.pow(Math.min(1, Math.abs(u)), tune.widePower);
-      for (let j = 0; j < 2; j++) {
-        const o = (j * N + i) * 4;
-        data.data[o] = 128 - 127 * clamp(k, -1, 1);                          // sample from nearer the center = stretch
-        data.data[o + 1] = 128; data.data[o + 2] = 128; data.data[o + 3] = 255;
+    const W = window.innerWidth, H = window.innerHeight;
+    const make = (px, filterId, mapId) => {
+      const m = Math.ceil(px) + 30, f = document.getElementById(filterId), img = document.getElementById(mapId);
+      for (const n of [f, img]) { n.setAttribute('x', -m); n.setAttribute('y', -m); n.setAttribute('width', W + 2 * m); n.setAttribute('height', H + 2 * m); }
+      const N = 256, c = document.createElement('canvas');
+      c.width = N; c.height = 2;
+      const ctx = c.getContext('2d'), data = ctx.createImageData(N, 2);
+      for (let i = 0; i < N; i++) {
+        const u = ((i / (N - 1)) * (W + 2 * m) - m - W / 2) / (W / 2);       // -1..1 across the screen
+        const k = Math.sign(u) * Math.pow(Math.min(1, Math.abs(u)), tune.widePower);
+        for (let j = 0; j < 2; j++) {
+          const o = (j * N + i) * 4;
+          data.data[o] = 128 - 127 * clamp(k, -1, 1);                        // sample from nearer the center = stretch
+          data.data[o + 1] = 128; data.data[o + 2] = 128; data.data[o + 3] = 255;
+        }
       }
+      ctx.putImageData(data, 0, 0);
+      img.setAttribute('href', c.toDataURL());
+    };
+    const el = document.getElementById('panoView');
+    if (el) {
+      const on = tune.wide > 0;
+      el.classList.toggle('wide', on);
+      if (on) { make(tune.wide, 'wide-f', 'wideMap'); paintWideK(); }
     }
-    ctx.putImageData(data, 0, 0);
-    img.setAttribute('href', c.toDataURL());
-    document.getElementById('wideDisp').setAttribute('scale', (tune.wide * 2).toFixed(1));
+    // the same stretch on the home wall (own strength), so the wall and the rooms feel like one lens
+    const lensEl = document.getElementById('lens'), onH = tune.wideHome > 0;
+    lensEl.classList.toggle('wideh', onH);
+    if (onH) { make(tune.wideHome, 'wide-home-f', 'wideMapH'); document.getElementById('wideDispH').setAttribute('scale', (tune.wideHome * 2).toFixed(2)); }
+  }
+  // the stretch eases in after the zoom into a room and out before the zoom back (wideK 0..1), so the room never snaps into place
+  let wideK = 1, wideRaf = 0;
+  function paintWideK() { document.getElementById('wideDisp').setAttribute('scale', (tune.wide * 2 * wideK).toFixed(2)); }
+  function animateWide(to, ms) {
+    cancelAnimationFrame(wideRaf);
+    const from = wideK, t0 = performance.now();
+    if (!ms || tune.wide <= 0) { wideK = to; paintWideK(); return; }
+    const step = (now) => {
+      const p = clamp((now - t0) / ms, 0, 1), e = p * p * (3 - 2 * p);
+      wideK = from + (to - from) * e; paintWideK();
+      if (p < 1) wideRaf = requestAnimationFrame(step);
+    };
+    wideRaf = requestAnimationFrame(step);
   }
   // Vintage-TV look inside each tile: the picture itself is baked with a barrel (CRT screen) curvature.
   const crtCache = new Map(), srcImgs = new Map();
@@ -259,11 +316,12 @@
     if (crtK === tune.crt) assignCrt();
   }
   // The wall shows whichever variation of a room you last left from.
-  async function setTileImage(id, src) {
+  // `shown` is an optional pre-cropped picture of the part of the room last looked at (the tile keeps `img` as the real panorama)
+  async function setTileImage(id, src, shown) {
     const t = TILES.find((x) => x.id === id);
-    if (!t || t.img === src) return;
-    t.img = src;
-    wall.querySelectorAll(`.tile[data-id="${id}"] .tile-img, .tile[data-id="${id}"] .tile-ghost`).forEach((img) => { img.dataset.src = src; });
+    if (!t || (t.img === src && !shown && !t.shown)) return;
+    t.img = src; t.shown = shown || null;
+    wall.querySelectorAll(`.tile[data-id="${id}"] .tile-img, .tile[data-id="${id}"] .tile-ghost`).forEach((img) => { img.dataset.src = shown || src; });
     await computeCrt();
   }
   function scheduleCrt() {
@@ -295,7 +353,6 @@
   }
   // Tile label follows the bowl: the label layer covers the whole tile and is run through a displacement map that uses
   // the same barrel formula as the baked tile picture (distortImage), so the text bends exactly like the picture does.
-  let labelKey = '';
   function paintLabelCrt() {
     const on = !!tune.labelCrt && tune.crt > 0;
     document.body.classList.toggle('label-crt', on);
@@ -305,31 +362,65 @@
     // the label's corner anchor is shifted by the warp at that spot, so the margins on screen stay what the sliders say
     const m = tune.labelMarginCrt, [ax, ay] = disp(1 - (2 * m) / w, -(1 - (2 * m) / h));
     R.setProperty('--lab-dx', ax.toFixed(2)); R.setProperty('--lab-dy', ay.toFixed(2));
-    const key = w.toFixed(1) + '|' + k + '|' + amt;
-    if (key === labelKey) return;
-    labelKey = key;
-    // the filter only covers the top-right part of the tile (where labels sit), so the 8-bit map keeps fine precision
-    const RX = 0.4 * w, RW = 0.6 * w, RH = 0.5 * h;
-    const f = document.getElementById('label-f'), img = document.getElementById('labelMap');
-    for (const n of [f, img]) { n.setAttribute('x', RX); n.setAttribute('y', 0); n.setAttribute('width', RW); n.setAttribute('height', RH); }
-    const NX = 256, NY = Math.max(32, Math.round((NX * RH) / RW)), c = document.createElement('canvas');
-    c.width = NX; c.height = NY;
-    const ctx = c.getContext('2d'), data = ctx.createImageData(NX, NY);
-    let maxd = 0.01;
-    const d = [];
-    for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
-      const X = RX + (x / (NX - 1)) * RW, Y = (y / (NY - 1)) * RH;
-      const [dx, dy] = disp((X / w) * 2 - 1, (Y / h) * 2 - 1);
-      d.push(dx, dy); maxd = Math.max(maxd, Math.abs(dx), Math.abs(dy));
+    labArgs = [disp, w, h, ax, ay];
+    drawLabelCanvases(...labArgs);
+  }
+  let labArgs = null;
+  setInterval(() => { if (labArgs && document.body.classList.contains('label-crt')) drawLabelCanvases(...labArgs); }, 600);   // catches late layout changes (fonts, sizes)
+  // The bent label is drawn by hand: text and dot go to a 3x canvas, then every output pixel is sampled (smoothly) from where the
+  // bowl would have moved it, so the bend has no stair steps. The real text stays in the page (hidden) for layout and screen readers.
+  const LAB_S = 3, LAB_PAD = 40;                 // room for the bend to move the content without clipping it
+  function drawLabelCanvases(disp, w, h, ax, ay) {
+    const ls = parseFloat(wall.style.getPropertyValue('--ls')) || 1;
+    const Tx = ax * ls, Ty = ay * ls;                                        // the label's own shift (see the CSS)
+    for (const t of tiles) {
+      const lab = t.el.querySelector('.tile-label'), sp = lab && lab.querySelector('span'), dot = lab && lab.querySelector('i');
+      if (!lab || !sp) continue;
+      const cs = getComputedStyle(sp), bw = lab.offsetWidth, bh = lab.offsetHeight;
+      const sig = [bw, bh, cs.fontSize, cs.fontFamily, cs.fontWeight, cs.color, lab.offsetLeft, lab.offsetTop, Tx.toFixed(2), Ty.toFixed(2), tune.labelGap, w.toFixed(1), tune.crt, tune.labelCrtAmt, sp.textContent].join('|');
+      if (lab._sig === sig || !bw) continue;
+      lab._sig = sig;
+      let cvs = lab.querySelectorAll('canvas.lab-cv');
+      if (!cvs.length) {
+        for (const cls of ['lab-cv lab-cv-text', 'lab-cv lab-cv-dot']) { const c = document.createElement('canvas'); c.className = cls; lab.append(c); }
+        cvs = lab.querySelectorAll('canvas.lab-cv');
+      }
+      const W = Math.ceil(bw + 2 * LAB_PAD), H = Math.ceil(bh + 2 * LAB_PAD), CW = W * LAB_S, CH = H * LAB_S;
+      const src = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; });
+      const x0 = src[0].getContext('2d');
+      x0.scale(LAB_S, LAB_S);
+      x0.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; x0.direction = getComputedStyle(lab).direction;
+      x0.textBaseline = 'middle'; x0.textAlign = 'center'; x0.fillStyle = cs.color;
+      x0.shadowColor = 'rgba(0,0,0,0.5)'; x0.shadowBlur = 8 * LAB_S; x0.shadowOffsetY = LAB_S;
+      x0.fillText(sp.textContent, LAB_PAD + sp.offsetLeft + sp.offsetWidth / 2, LAB_PAD + sp.offsetTop + sp.offsetHeight / 2);
+      if (dot) {
+        const x1 = src[1].getContext('2d');
+        x1.scale(LAB_S, LAB_S); x1.fillStyle = getComputedStyle(dot).backgroundColor;
+        x1.beginPath(); x1.arc(LAB_PAD + dot.offsetLeft + dot.offsetWidth / 2, LAB_PAD + dot.offsetTop + dot.offsetHeight / 2, dot.offsetWidth / 2, 0, Math.PI * 2); x1.fill();
+      }
+      // tile position of the canvas' top-left corner
+      const ox = lab.offsetLeft - LAB_PAD + Tx, oy = lab.offsetTop - LAB_PAD + Ty;
+      src.forEach((sc, n) => {
+        const out = cvs[n], sd = sc.getContext('2d').getImageData(0, 0, CW, CH).data, o = out.getContext('2d');
+        out.width = CW; out.height = CH; out.style.width = W + 'px'; out.style.height = H + 'px';
+        out.style.left = -LAB_PAD + 'px'; out.style.top = -LAB_PAD + 'px';
+        const dd = o.createImageData(CW, CH), d = dd.data;
+        for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+          const X = ox + x / LAB_S, Y = oy + y / LAB_S;
+          const [dx, dy] = disp((X / w) * 2 - 1, (Y / h) * 2 - 1);
+          const fx = x + dx * LAB_S, fy = y + dy * LAB_S;                       // where this pixel is taken from
+          const x1 = Math.floor(fx), y1 = Math.floor(fy), tx = fx - x1, ty = fy - y1;
+          if (x1 < 0 || y1 < 0 || x1 >= CW - 1 || y1 >= CH - 1) continue;
+          const p = (y1 * CW + x1) * 4, q = p + CW * 4, r = (y * CW + x) * 4;
+          const w1 = (1 - tx) * (1 - ty), w2 = tx * (1 - ty), w3 = (1 - tx) * ty, w4 = tx * ty;     // blend with alpha as weight, so edges stay clean
+          const a1 = sd[p + 3] * w1, a2 = sd[p + 7] * w2, a3 = sd[q + 3] * w3, a4 = sd[q + 7] * w4, A = a1 + a2 + a3 + a4;
+          if (A < 0.5) continue;
+          for (let c = 0; c < 3; c++) d[r + c] = (sd[p + c] * a1 + sd[p + 4 + c] * a2 + sd[q + c] * a3 + sd[q + 4 + c] * a4) / A;
+          d[r + 3] = A;
+        }
+        o.putImageData(dd, 0, 0);
+      });
     }
-    for (let n = 0; n < NX * NY; n++) {
-      data.data[n * 4] = 127.5 + 127.5 * (d[n * 2] / maxd);
-      data.data[n * 4 + 1] = 127.5 + 127.5 * (d[n * 2 + 1] / maxd);
-      data.data[n * 4 + 2] = 128; data.data[n * 4 + 3] = 255;
-    }
-    ctx.putImageData(data, 0, 0);
-    img.setAttribute('href', c.toDataURL());
-    document.getElementById('labelDisp').setAttribute('scale', (maxd * 2).toFixed(2));
   }
   function paintTileShape() {
     paintLabelCrt();
@@ -347,6 +438,10 @@
     r.setProperty('--edge-blur', tune.edgeBlurRoom);
     r.setProperty('--tile-bright', tune.bright);
     r.setProperty('--label-px', S(tune.labelPx));
+    document.body.classList.toggle('tile-same', !!tune.tileSame);
+    try { updateTiles(); } catch (e) { /* first call runs before the wall exists */ }
+    r.setProperty('--label-gap', tune.labelGap);
+    r.setProperty('--label-top-adj', tune.labelTopAdj);
     r.setProperty('--label-margin', S(tune.labelCrt && tune.crt > 0 ? tune.labelMarginCrt : tune.labelMargin));
     r.setProperty('--vig', tune.vig);
     r.setProperty('--vig-size', tune.vigSize);
@@ -377,10 +472,16 @@
     r.setProperty('--circle-hover', tune.circleHover);
     r.setProperty('--hs-dot', S(tune.hsDot) + 'px');
     r.setProperty('--tile-dot', S(tune.tileDot));
-    r.setProperty('--pager-dot', S(tune.pagerDot) + 'px');
+    r.setProperty('--pager-dot', S(tune.pagerMatch ? tune.circlePx : tune.pagerDot) + 'px');
+    r.setProperty('--exit-dot', S(tune.exitMatch ? tune.circlePx : tune.exitDot) + 'px');
     r.setProperty('--circle', S(tune.circlePx) + 'px');
     r.setProperty('--menu-px', S(tune.menuPx) + 'px');
-    r.setProperty('--panel-m', S(tune.panelMargin) + 'px');
+    r.setProperty('--panel-nudge', S(tune.panelNudge) + 'px');
+    r.setProperty('--panel-top', S(tune.panelTop) + 'px');
+    r.setProperty('--sec-gap', S(tune.secGap) + 'px');
+    r.setProperty('--head-gap', S(tune.headGap) + 'px');
+    r.setProperty('--body-px', S(tune.bodyPx) + 'px');
+    r.setProperty('--line-h', tune.lineH);
     r.setProperty('--zoom-ms', tune.zoomMs + 'ms');
     if (typeof buildWall === 'function' && wall.childElementCount) buildWall();
     paintTileShape();
@@ -399,6 +500,10 @@
     document.documentElement.style.setProperty('--def-vig', tune.defVig);
     document.documentElement.style.setProperty('--def-vig-size', tune.defVigSize);
     body.classList.toggle('def-dark', dark && state.definerOpen);
+    // the room's info panel wears the same wash, blur, peripheral blur and vignette as the definition on the wall
+    $('#panelBg').classList.toggle('dark', dark);
+    panel.classList.toggle('dark', dark);
+    body.classList.toggle('panel-light', !dark && !!state.panelOpen);
   }
   function buildTunePanel() {
     const defs = [
@@ -440,6 +545,9 @@
       ['labelCrtAmt', 'Tile label with bend effect: bend amount (1 = same as the picture)', 0, 6, 0.1],
       ['labelMarginCrt', 'Tile label with bend effect: its own margin from the corner (px)', 0, 90, 2],
       ['labelMargin', 'Text margin from tile corner (px)', 0, 90, 2],
+      ['tileSame', 'Tiles look the same while hovering (switch: vignette, brightness, edge dark and blur of the tile stay as they are; only the surroundings change)', 0, 1, 1, 'toggle'],
+      ['labelTopAdj', 'Tile label: extra distance from the top edge only (px, can be negative, so top and side margins can look equal)', -30, 40, 1],
+      ['labelGap', 'Tile label: gap between the dot and the name (x text size)', 0, 2, 0.05],
       ['hsPx', 'Text size in rooms (px)', 10, 40, 1],
       ['edgeBlur', 'Edge blur: home', 0, 24, 1],
       ['edgeBlurRoom', 'Edge blur: rooms', 0, 24, 1],
@@ -454,8 +562,11 @@
       ['zoomMs', 'Zoom time (ms)', 300, 1800, 50],
       ['titlePx', 'Title "חדרי המתנה": text size (px)', 14, 64, 1],
       ['titleMargin', 'Title and exit button: margin from the screen edge (px, same for both)', 0, 90, 1],
-      ['exitPx', 'Exit button: text size (px)', 8, 40, 1],
-      ['circlePx', 'Dots: title and exit circle, same size (px)', 10, 80, 1],
+      ['exitPx', 'Exit button: text size (px)', 8, 60, 1],
+      ['circlePx', 'Dots: title circle (px)', 10, 80, 1],
+      ['exitMatch', 'Exit dot: same size as the title dot (switch)', 0, 1, 1, 'toggle'],
+      ['exitDot', 'Exit dot: own size, when the switch above is off (px)', 8, 80, 1],
+      ['pagerMatch', 'Variation dots: same size as the title dot (switch)', 0, 1, 1, 'toggle'],
       ['cursorOn', 'Cursor: translucent dot instead of the mouse arrow (switch)', 0, 1, 1, 'toggle'],
       ['cursorPx', 'Cursor dot: size (px)', 4, 140, 1],
       ['cursorOp', 'Cursor dot: opacity', 0.05, 1, 0.05],
@@ -473,6 +584,7 @@
       ['roomZoom', 'Room: zoom in (1 = picture fits the screen height)', 1, 3, 0.05],
       ['wide', 'Wide-angle lens in rooms: stretch toward the sides (px, 0 = off)', 0, 400, 5],
       ['widePower', 'Wide-angle lens: reach (higher = only the very sides)', 1, 5, 0.25],
+      ['wideHome', 'Wide-angle lens on the home wall: stretch toward the sides (px, 0 = off)', 0, 400, 5],
       ['circleHover', 'Dots: title circle growth on hover (x)', 1, 2.5, 0.02],
       ['hoverDim', 'Spotlight: darken everything around the tile you hover on', 0, 0.95, 0.05],
       ['labelCrt', 'Tile label: bend the text like the tile picture (needs bowl > 0, switch)', 0, 1, 1, 'toggle'],
@@ -486,20 +598,25 @@
       ['defTextPx', 'Definition: text size (px)', 12, 56, 1],
       ['defDark', 'Definition: dark background + white text (switch)', 0, 1, 1, 'toggle'],
       ['defAlpha', 'Definition: background opacity', 0.4, 1, 0.02],
-      ['defBlur', 'Definition: blur of the wall behind it (px)', 0, 40, 1],
+      ['defBlur', 'Definition: blur of the wall behind it (px)', 0, 40, 0.5],
       ['defEdgeBlur', 'Definition: peripheral blur around it', 0, 24, 1],
       ['defVig', 'Definition: vignette strength', 0, 1, 0.05],
       ['defVigSize', 'Definition: vignette reach (higher = smaller dark rim)', 0.2, 0.95, 0.05],
       ['defMargin', 'Definition: side margin (px)', 0, 240, 1],
       ['defY', 'Definition: height (up / down from center, px)', -450, 450, 5],
       ['menuPx', 'Room panel: text size (px)', 12, 48, 1],
-      ['panelMargin', 'Room panel: side margin (px)', 0, 120, 1],
+      ['panelNudge', 'Room panel: move sideways from the title dot line (px)', -60, 120, 1],
+      ['panelTop', 'Room panel: height from the top (px)', 20, 300, 2],
+      ['secGap', 'Room panel: space between kinds of information (px)', 0, 80, 1],
+      ['headGap', 'Room panel: space between a heading and its paragraph (px)', 0, 40, 1],
+      ['bodyPx', 'Room panel: paragraph text size (px)', 11, 32, 1],
+      ['lineH', 'Room panel: paragraph line height', 1, 2.2, 0.05],
     ];
     // Which sliders show where, so the panel stays short: wall settings on the home screen, room settings inside a room,
     // definition settings only while the definition is open. Anything not listed is always shown.
     const CTX = {};
-    'labelCrtAmt labelMarginCrt labelCrt vigFade vigFadeHover brightH edgeDarkH edgeBlurH dbHomeH homeVigH homeVigSizeH homeVigFadeH vigHover vigSizeHover labelCrt hoverMs hoverDelay homeVigFade persp radius spacing fill zoom bright edgeDark drag glide lensOn lens lensPower crt vig vigSize glass homeVig homeVigSize corner edgeIn volHome labelPx labelMargin hoverDim tileDot edgeBlur dbHome dbHomeN'.split(' ').forEach((k) => (CTX[k] = 'home'));
-    'roomZoom gyroRoom volPublic volClub wide widePower edgeBlurRoom dbRoom dbRoomN hsDot pagerDot hsPx chMs chNoise chRoll chBlur menuPx panelMargin'.split(' ').forEach((k) => (CTX[k] = 'room'));
+    'wideHome tileSame labelGap labelTopAdj labelCrtAmt labelMarginCrt labelCrt vigFade vigFadeHover brightH edgeDarkH edgeBlurH dbHomeH homeVigH homeVigSizeH homeVigFadeH vigHover vigSizeHover labelCrt hoverMs hoverDelay homeVigFade persp radius spacing fill zoom bright edgeDark drag glide lensOn lens lensPower crt vig vigSize glass homeVig homeVigSize corner edgeIn volHome labelPx labelMargin hoverDim tileDot edgeBlur dbHome dbHomeN'.split(' ').forEach((k) => (CTX[k] = 'home'));
+    'roomZoom gyroRoom volPublic volClub wide widePower edgeBlurRoom dbRoom dbRoomN hsDot pagerDot pagerMatch hsPx chMs chNoise chRoll chBlur menuPx panelNudge panelTop secGap headGap bodyPx lineH'.split(' ').forEach((k) => (CTX[k] = 'room'));
     ['gyro', 'gyroSmooth', 'gyroRoom'].forEach((k) => delete CTX[k]);   // phone motion speeds are always visible
     'defTitlePx defTextPx defMargin defY defDark defAlpha defBlur defEdgeBlur defVig defVigSize'.split(' ').forEach((k) => (CTX[k] = 'definer'));
     const box = document.createElement('div');
@@ -678,6 +795,9 @@
       roomZoom: 'room zoom in closer magnify scale הגדלה זום חדר קרוב',
       labelCrtAmt: 'tile label bend amount strength distortion text bowl עיוות טקסט תווית קערה כמות עוצמה',
       labelMarginCrt: 'tile label margin bend effect text corner מרגין טקסט תווית עיוות',
+      tileSame: 'tile hover same look vignette brightness fixed switch טייל ריחוף זהה וינייט בהירות',
+      labelGap: 'tile label gap dot name space distance מרווח נקודה שם תווית',
+      labelTopAdj: 'tile label top margin extra vertical offset מרגין עליון תווית',
       labelMargin: 'text margin padding label corner offset מרג\'ין שוליים טקסט פינה',
       tileDot: 'dot blink point circle indicator tile נקודה הבהוב עיגול טייל',
       hsPx: 'text size font hotspot room טקסט גודל חדר נקודות חמות',
@@ -720,6 +840,9 @@
       wide: 'wide angle lens stretch sides fisheye camera room עדשה רחבה מתיחה צדדים זווית רחבה חדר',
       widePower: 'wide angle lens reach sides עדשה רחבה טווח צדדים',
       circlePx: 'dot circle title exit point size נקודה עיגול גודל כותרת יציאה',
+      exitMatch: 'exit dot same size title match switch נקודה יציאה זהה גודל כותרת',
+      exitDot: 'exit dot own size נקודה יציאה גודל',
+      pagerMatch: 'variation pager dots same size title match switch נקודות וריאציות סיטואציות זהה גודל כותרת',
       circleHover: 'dot circle hover grow scale title נקודה עיגול ריחוף גדילה כותרת',
       hsDot: 'dot hotspot point room size נקודה נקודות חמות חדר גודל',
       pagerDot: 'dot pager situation variation dots size נקודה סיטואציות גודל',
@@ -822,6 +945,7 @@
     static: makeAudio('../sound/web/static.m4a'),
     public: makeAudio('../sound/public-bathroom.m4a'),
     club: makeAudio('../sound/nightclub-bathroom.m4a'),
+    post: makeAudio('../sound/web/post-office.m4a'),
   };
   const fades = new Map();
 
@@ -854,10 +978,11 @@
 
   // One place decides what should be audible right now.
   function syncSound(ms = 800) {
-    const want = { static: 0, public: 0, club: 0 };
+    const want = { static: 0, public: 0, club: 0, post: 0 };
+    const view = state.soundView || state.view;    // while leaving a room the wall's sound already comes back
     if (state.soundOn) {
-      if (state.view === 'home') want.static = tune.volHome;
-      if (state.view === 'room') { const k = BATHROOM.variations[state.variation].sound; want[k] = k === 'club' ? tune.volClub : tune.volPublic; }
+      if (view === 'home') want.static = tune.volHome;
+      if (view === 'room') { const k = ROOM.variations[state.variation].sound; want[k] = k === 'club' ? tune.volClub : tune.volPublic; }   // the post office shares the public volume
     }
     Object.entries(want).forEach(([k, v]) => fadeTo(sounds[k], v, ms));
   }
@@ -924,7 +1049,8 @@
   function updateTiles() {
     const R = effR(), P = effP();
     const hw = window.innerWidth / 2, hh = window.innerHeight / 2;
-    const dbE = mix(tune.dbHome, tune.dbHomeH), ebE = mix(tune.edgeBlur, tune.edgeBlurH), edE = mix(tune.edgeDark, tune.edgeDarkH), brE = mix(tune.bright, tune.brightH);
+    const tm = tune.tileSame ? (x) => x : mix;                    // switch: the tiles look the same while hovering, only the surroundings change
+    const dbE = tm(tune.dbHome, tune.dbHomeH), ebE = tm(tune.edgeBlur, tune.edgeBlurH), edE = tm(tune.edgeDark, tune.edgeDarkH), brE = tm(tune.bright, tune.brightH);
     const tileHalf = (+wall.dataset.tw * P) / R * 0.7;           // half a tile on screen, in px
     const rad = Math.PI / 180;
     for (const t of tiles) {
@@ -1139,7 +1265,7 @@
       view.yaw -= dh * tune.gyro; view.pitch -= de * tune.gyro; view.vy = view.vp = 0;
     } else if (state.view === 'room' && !state.panelOpen && !drag && pano.style.width) {
       const k = (parseFloat(pano.style.width) / 360) * tune.gyroRoom;            // one full turn = the whole picture
-      state.panX = clamp(state.panX - dh * k, panMinX(), 0);
+      state.panX = wrapX(state.panX - dh * k);
       state.panY = clamp(state.panY + de * k, panMinY(), 0);
       roomVx = roomVy = 0; applyPan();
     }
@@ -1316,7 +1442,7 @@
     return { gl, k: u('k'), bright: u('bright'), size: u('size'), img: u('img') };
   }
 
-  async function buildSmartZoom(tileEl, srcFlat) {
+  async function buildSmartZoom(tileEl, srcFlat, rect0) {
     const imgEl = $('.tile-img', tileEl);
     const t = tileData(tileEl);
     const z = document.createElement('div');
@@ -1326,20 +1452,28 @@
     const loaded = await loadImg(srcFlat);
     baked.src = imgEl.currentSrc || imgEl.src;
     flat.src = srcFlat;
-    document.body.append(z);
+    // the clone lives in a screen-sized wrapper that carries the same wide-angle stretch as the room (strength follows the zoom, see paintSmartZoom)
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none';
+    wrap.classList.toggle('wide', tune.wide > 0);
+    wrap.append(z); document.body.append(wrap);
+    z.remove = () => wrap.remove();
     const g = loaded ? makeGL(cv, loaded) : null;
     if (g) { flat.remove(); baked.remove(); } else cv.remove();
-    const r = imgEl.getBoundingClientRect();
+    let r = rect0 || imgEl.getBoundingClientRect();
+    if (r.width < 5) r = tileEl.getBoundingClientRect();
     return {
       z, flat, baked, cv, g, nat: loaded ? { w: loaded.naturalWidth, h: loaded.naturalHeight } : null,
       vig: $('.z-vig', z), dim: $('.z-dim', z),
       from: { left: r.left, top: r.top, width: r.width, height: r.height },
       br: t && t.br != null ? t.br : tune.bright,
       blur: t && t.blur ? t.blur : 0,
+      cx: t && t.cx != null ? t.cx : null,
     };
   }
 
   function paintSmartZoom(c, s) {
+    if (tune.wide > 0) { wideK = s; paintWideK(); }                  // the stretch grows with the zoom, in one piece
     const vw = window.innerWidth, vh = window.innerHeight, f = c.from;
     const L = lerp(f.left, 0, s), T = lerp(f.top, 0, s), W = lerp(f.width, vw, s), H = lerp(f.height, vh, s);
     c.z.style.left = L + 'px'; c.z.style.top = T + 'px'; c.z.style.width = W + 'px'; c.z.style.height = H + 'px';
@@ -1347,7 +1481,7 @@
     // the flat picture: "cover" inside the tile at the start, the room panorama's exact rectangle at the end
     const iw = (c.nat ? c.nat.w : c.flat && c.flat.naturalWidth) || 1600, ih = (c.nat ? c.nat.h : c.flat && c.flat.naturalHeight) || 900;
     const k0 = Math.max(f.width / iw, f.height / ih);
-    const a = { l: (f.width - iw * k0) * 0.55, t: (f.height - ih * k0) * 0.5, w: iw * k0, h: ih * k0 };
+    const a = { l: c.cx != null ? f.width / 2 - c.cx * iw * k0 : (f.width - iw * k0) * 0.55, t: (f.height - ih * k0) * 0.5, w: iw * k0, h: ih * k0 };
     const pw = parseFloat(pano.style.width);
     const b = pw ? { l: state.panX, t: state.panY, w: pw, h: parseFloat(pano.style.height) || vh } : (() => { const k = Math.max(vw / iw, vh / ih); return { l: (vw - iw * k) * 0.55, t: 0, w: iw * k, h: ih * k }; })();
     const im = { l: lerp(a.l, b.l, s), t: lerp(a.t, b.t, s), w: lerp(a.w, b.w, s), h: lerp(a.h, b.h, s) };
@@ -1392,8 +1526,9 @@
   async function enterRoom(tile, el) {
     state.view = 'zoom';
     state.lastTile = el;
+    ROOM = ROOMS[tile.id] || ROOM;
     state.savedView = { yaw: view.yaw, pitch: view.pitch };
-    state.variation = Math.max(0, BATHROOM.variations.findIndex((v) => v.image === tile.img));
+    state.variation = Math.max(0, ROOM.variations.findIndex((v) => v.image === tile.img));
     view.vy = view.vp = 0;
     prepareRoom();
     fadeTo(sounds.static, state.soundOn ? 0.3 : 0, 300);
@@ -1413,10 +1548,17 @@
     home.style.filter = 'blur(4px)';
     dimmer.style.transition = `opacity ${ms}ms ease-in`;
     dimmer.style.opacity = tune.enterDim;
+    // the title cuts straight to the room's name in white as the picture starts to grow (no black-to-black-to-white change)
+    titleText.textContent = ROOM.variations[state.variation].label;
+    body.classList.add('title-room');
     await runSmartZoom(c, 0, 1, ms);
 
     // 3. the clone now equals the room's first frame: show the room under it, then let the clone dissolve
+    room.style.transition = 'none';                               // it appears at full strength under the identical clone; only the edge effects ease in
     room.classList.add('show');
+    room.getBoundingClientRect();
+    room.style.transition = '';
+    requestAnimationFrame(() => room.classList.add('edges'));
     room.setAttribute('aria-hidden', 'false');
     body.dataset.view = 'room';
     state.view = 'room';
@@ -1433,6 +1575,44 @@
     home.style.filter = '';
   }
 
+  // The tile should show the part of the room that was on screen when leaving. A view that straddles the panorama's
+  // seam can't be cropped, so the room first scrolls a little (in view) to the nearest spot that doesn't touch it.
+  const TILE_AR = 1.6;
+  function viewFrac() {
+    const pw = parseFloat(pano.style.width) || 1, ph = parseFloat(pano.style.height) || 1;
+    const f = Math.min(1, TILE_AR / (pw / ph));
+    const cx = ((((window.innerWidth / 2 - state.panX) / pw) % 1) + 1) % 1;
+    return { pw, f, cx };
+  }
+  async function nudgeOffSeam() {
+    const { pw, f, cx } = viewFrac();
+    if (f >= 1) return;
+    const ok = Math.min(Math.max(cx, f / 2), 1 - f / 2);
+    if (Math.abs(ok - cx) < 0.002) return;
+    const from = state.panX, to = from + (cx - ok) * pw, t0 = performance.now(), ms = 420;
+    await new Promise((res) => {
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / ms);
+        state.panX = wrapX(lerp(from, to, easeInOut(p))); applyPan();
+        if (p < 1) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  async function cropViewed(el, src) {
+    const t = tileData(el), { f, cx } = viewFrac();
+    if (!t || f >= 1) { if (t) t.cx = null; return null; }
+    try {
+      const im = await loadImg(src);
+      if (!im) return null;
+      const c = Math.min(Math.max(cx, f / 2), 1 - f / 2), cw = 960, ch = Math.round(cw / TILE_AR);
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      cv.getContext('2d').drawImage(im, (c - f / 2) * im.naturalWidth, 0, f * im.naturalWidth, im.naturalHeight, 0, 0, cw, ch);
+      t.cx = c;
+      return cv.toDataURL('image/jpeg', 0.9);
+    } catch (e) { t.cx = null; return null; }
+  }
+
   async function exitRoom() {
     if (state.view !== 'room') return;
     state.view = 'zoom';
@@ -1440,6 +1620,7 @@
     const el = state.lastTile;
     const ms = tune.zoomMs;
     const src = layers[activeLayer].getAttribute('src');
+    await nudgeOffSeam();
 
     // the wall comes back underneath, with the tile still hidden and blurred like the room's edges
     home.style.transition = 'none';
@@ -1448,32 +1629,43 @@
     el.style.opacity = '0';
     home.classList.remove('away');
     dimmer.style.transition = 'none'; dimmer.style.opacity = tune.enterDim;
-    home.getBoundingClientRect();
-    await setTileImage(el.dataset.id, BATHROOM.variations[state.variation].image);
-    const c = await buildSmartZoom(el, src);
+    try { updateTiles(); } catch (e) { /* keep going */ }
+    const rect0 = $('.tile-img', el).getBoundingClientRect().toJSON();   // measured now, before the picture swap below can change anything
+    const shown = await cropViewed(el, src);
+    await setTileImage(el.dataset.id, ROOM.variations[state.variation].image, shown);
+    const c = await buildSmartZoom(el, src, rect0);
     c.z.style.opacity = '0';
     paintSmartZoom(c, 1);
     c.z.getBoundingClientRect();
+    room.classList.remove('edges');                              // the edge blur and vignette ease out while the clone (which has none) fades in
     c.z.style.transition = 'opacity 0.25s ease';
     c.z.style.opacity = '1';
     await wait(260);
     room.classList.remove('show');
     room.setAttribute('aria-hidden', 'true');
     body.dataset.view = 'home';
+    body.classList.remove('title-room');
     titleText.textContent = 'חדרי המתנה';
+    state.soundView = 'home';
     syncSound(900);
     c.z.style.transition = 'none';
     home.style.transition = `filter ${ms}ms ease-out`;
     home.style.filter = 'blur(0px)';
     dimmer.style.transition = `opacity ${ms}ms ease-out`; dimmer.style.opacity = 0;
     await runSmartZoom(c, 1, 0, ms);
+    // reveal the real tile first (no fade), and only then drop the clone, so nothing flashes in between
+    el.style.transition = 'none'; el.style.opacity = '1';
+    home.style.transition = 'none'; home.style.filter = '';
+    home.getBoundingClientRect();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     c.z.remove();
     el.style.opacity = ''; el.style.transition = '';
     home.style.transition = '';
-    home.style.filter = '';
     // 3. turn the world back to where it was before the visit
     await tweenView(state.savedView.yaw, state.savedView.pitch, 420, easeInOut);
     state.view = 'home';
+    state.soundView = null;
+    syncSound(300);
   }
 
   /* ---------- room ---------- */
@@ -1492,13 +1684,31 @@
     }
     pano.style.width = w + 'px';
     pano.style.height = H + 'px';
-    state.panX = clamp(state.panX, Math.min(0, vw - w), 0);
+    state.panX = wrapX(state.panX);
     state.panY = clamp(state.panY, Math.min(0, vh - H), 0);
     applyPan();
   }
-  const panMinX = () => Math.min(0, window.innerWidth - (parseFloat(pano.style.width) || 0));
+  // endless sideways turn: the picture is followed by a mirrored copy on each side (so the seams match), and the position wraps every two picture widths
+  const wrapX = (x) => {
+    const w = parseFloat(pano.style.width) || 0, vw = window.innerWidth;
+    if (w < vw) return clamp(x, Math.min(0, vw - w), 0);
+    const c = vw / 2 - x;                                     // pano coordinate under the middle of the screen
+    return vw / 2 - ((((c + w / 2) % (2 * w)) + 2 * w) % (2 * w) - w / 2);
+  };
+  const wrapDelta = (d) => { const p = 2 * (parseFloat(pano.style.width) || 1e9); return ((((d + p / 2) % p) + p) % p) - p / 2; };
+  const wings = [-1, 1].map((side) => {
+    const d = document.createElement('div');
+    d.style.cssText = `position:absolute;top:0;height:100%;width:100%;left:${side * 100}%;pointer-events:none;overflow:hidden`;
+    d.innerHTML = '<img alt="" style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);user-select:none;-webkit-user-drag:none;filter:brightness(0.8)">';
+    pano.prepend(d);
+    return d.firstChild;
+  });
+  function paintWings() {
+    const src = layers[activeLayer].getAttribute('src');
+    wings.forEach((i) => { if (src && i.getAttribute('src') !== src) i.src = src; });
+  }
   const panMinY = () => Math.min(0, window.innerHeight - (parseFloat(pano.style.height) || 0));
-  function applyPan() { pano.style.transform = `translate3d(${state.panX}px,${state.panY}px,0)`; paintRoomGhosts(); }
+  function applyPan() { pano.style.transform = `translate3d(${state.panX}px,${state.panY}px,0)`; paintWings(); paintRoomGhosts(); }
   // Directional (zoom) blur inside rooms: copies of the panorama scaled about the screen center, masked to the edges.
   function paintRoomGhosts(rebuild) {
     const n = tune.dbRoom > 0 ? tune.dbRoomN : 0;
@@ -1523,13 +1733,13 @@
   }
 
   function prepareRoom() {
-    const v = BATHROOM.variations[state.variation];
+    const v = ROOM.variations[state.variation];
     const l = layers[activeLayer];
     layers.forEach((x) => x.classList.remove('on'));
     l.onload = () => {
       layoutPano();
       const w = parseFloat(pano.style.width), H = parseFloat(pano.style.height);
-      state.panX = clamp(-(w * BATHROOM.startX - window.innerWidth / 2), Math.min(0, window.innerWidth - w), 0);
+      state.panX = clamp(-(w * ROOM.startX - window.innerWidth / 2), Math.min(0, window.innerWidth - w), 0);
       state.panY = clamp((window.innerHeight - H) / 2, Math.min(0, window.innerHeight - H), 0);
       applyPan();
     };
@@ -1540,11 +1750,12 @@
     renderMetrics();
     renderPager();
     renderSituations();
-    titleText.textContent = v.label;
+    renderAid();
+    renderInfo();
   }
 
   function renderHotspots() {
-    const v = BATHROOM.variations[state.variation];
+    const v = ROOM.variations[state.variation];
     hotspotsEl.innerHTML = '';
     v.hotspots.forEach((h) => {
       const el = document.createElement('div');
@@ -1570,18 +1781,40 @@
     });
   }
 
+  // the info panel: one heading and one paragraph per kind of information; the situations list sits among them when a room has several
+  function renderInfo() {
+    const v = ROOM.variations[state.variation], info = { ...ROOM.info, ...(v.info || {}) }, menu = $('#menu');
+    menu.querySelectorAll('.sec-h, .sec-p').forEach((n) => n.remove());
+    const many = INFO_HEADS.filter(([k]) => k !== 'sit' && info[k]).length > 1;   // a room with a single text shows it without a heading
+    INFO_HEADS.forEach(([k, label]) => {
+      if (k === 'sit') { if (ROOM.variations.length > 1) { menu.append(situationsBtn, situationsEl); situationsBtn.classList.add('sec-h'); } return; }
+      if (!info[k]) return;
+      const p = document.createElement('p'); p.className = 'sec-p'; p.textContent = info[k];
+      if (many) { const hd = document.createElement('div'); hd.className = 'sec-h'; hd.textContent = label; menu.append(hd); }
+      menu.append(p);
+    });
+  }
   function renderMetrics() {
-    const m = BATHROOM.variations[state.variation].metrics;
+    const m = ROOM.variations[state.variation].metrics, nt = ROOM.variations[state.variation].notes || {};
+    $('#nMood').textContent = nt.mood || ''; $('#nPatience').textContent = nt.patience || ''; $('#nTime').textContent = nt.time || '';
     $('#mMood').style.setProperty('--v', m.mood);
     $('#mPatience').style.setProperty('--v', m.patience);
     $('#mTime').style.setProperty('--v', m.time);
   }
+  function renderAid() {
+    const box = $('.aid-box');
+    box.classList.toggle('img', !!ROOM.aid);
+    box.style.backgroundImage = ROOM.aid ? `url(${ROOM.aid})` : '';
+  }
   function renderPager() {
+    const single = ROOM.variations.length < 2;
+    $('#pager').classList.toggle('single', single);
+    situationsBtn.hidden = single; situationsEl.hidden = single;
     pagerDots.forEach((d, i) => d.classList.toggle('on', i === state.variation));
   }
   function renderSituations() {
     situationsEl.innerHTML = '';
-    BATHROOM.variations.forEach((v, i) => {
+    ROOM.variations.forEach((v, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = v.label;
@@ -1624,10 +1857,10 @@
 
   let switching = false;
   async function switchVariation(i) {
-    if (switching || i === state.variation || i < 0 || i >= BATHROOM.variations.length) return;
+    if (switching || i === state.variation || i < 0 || i >= ROOM.variations.length) return;
     switching = true;
     state.variation = i;
-    const v = BATHROOM.variations[i];
+    const v = ROOM.variations[i];
     const next = 1 - activeLayer;
     const nextImg = layers[next];
     await new Promise((res) => { nextImg.onload = res; nextImg.src = v.image; if (nextImg.complete && nextImg.naturalWidth) res(); });
@@ -1641,6 +1874,7 @@
       renderMetrics();
       renderPager();
       renderSituations();
+      renderInfo();
       titleText.textContent = v.label;
       syncSound(Math.min(1400, tune.chMs * 2));
     });
@@ -1653,6 +1887,9 @@
     state.panelOpen = force ?? !state.panelOpen;
     panel.classList.toggle('open', state.panelOpen);
     panel.setAttribute('aria-hidden', String(!state.panelOpen));
+    $('#panelBg').classList.toggle('open', state.panelOpen);
+    $('#panelEdge').classList.toggle('open', state.panelOpen);
+    syncDefinerLook();
     if (!state.panelOpen) situationsEl.classList.remove('open');
   }
   function toggleDefiner(force) {
@@ -1702,12 +1939,12 @@
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
     const before = state.panX, beforeY = state.panY;
-    state.panX = clamp(drag.panX + dx, panMinX(), 0);
+    state.panX = wrapX(drag.panX + dx);
     state.panY = clamp(drag.panY + dy, panMinY(), 0);
     applyPan();
     const now = performance.now(), f = clamp((now - (drag.t || now - 16)) / 16.67, 0.5, 4);
     drag.t = now; drag.moveT = now;
-    roomVx += ((state.panX - before) / f - roomVx) * 0.35;
+    roomVx += (wrapDelta(state.panX - before) / f - roomVx) * 0.35;
     roomVy += ((state.panY - beforeY) / f - roomVy) * 0.35;
   });
   const endDrag = () => {
@@ -1716,21 +1953,23 @@
   };
   room.addEventListener('pointerup', endDrag);
   room.addEventListener('pointercancel', endDrag);
+  room.addEventListener('dragstart', (e) => e.preventDefault());       // no native image drag (it showed a no-entry cursor and blocked turning)
+  room.addEventListener('selectstart', (e) => e.preventDefault());
 
   // hover mode: the panorama slides toward the side the pointer is on
   (function roomSteer() {
     const ok = state.view === 'room' && !state.panelOpen && pano.style.width;
     if (ok && (kv.x || kv.y)) {
-      state.panX = clamp(state.panX + kv.x * 12 * tune.keySpeed, panMinX(), 0);
+      state.panX = wrapX(state.panX + kv.x * 12 * tune.keySpeed);
       state.panY = clamp(state.panY - kv.y * 12 * tune.keySpeed, panMinY(), 0);
       roomVx = roomVy = 0; applyPan();
     } else if (nav === 'hover' && ok) {
-      state.panX = clamp(state.panX - steer(pointer.x) * 12 * tune.hoverSpeed, panMinX(), 0);
+      state.panX = wrapX(state.panX - steer(pointer.x) * 12 * tune.hoverSpeed);
       state.panY = clamp(state.panY - steer(pointer.y) * 12 * tune.hoverSpeed, panMinY(), 0);
       applyPan();
     } else if (nav === 'drag' && ok && !drag && (Math.abs(roomVx) > 0.02 || Math.abs(roomVy) > 0.02)) {
       // glide after letting go of a drag
-      state.panX = clamp(state.panX + roomVx, panMinX(), 0);
+      state.panX = wrapX(state.panX + roomVx);
       state.panY = clamp(state.panY + roomVy, panMinY(), 0);
       applyPan();
       roomVx *= tune.glide; roomVy *= tune.glide;
