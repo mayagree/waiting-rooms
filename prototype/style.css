@@ -558,7 +558,7 @@ body.lite .tile-label { transition: opacity var(--spot-ms, 200ms) ease; }   /* s
 }
 
 /* the name stays readable even over bright pictures */
-body.lite .tile-label { text-shadow: 0 0 6px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9); }
+body.lite .tile-label { text-shadow: 0 0 2px rgba(0,0,0,.3); }
 
 /* phone: peripheral blur on the home wall and in rooms. Sharp in the middle, clearly soft toward the edges and corners;
    in focus (a room is held in the middle, or a hotspot is active) the blur and the vignette get stronger. */

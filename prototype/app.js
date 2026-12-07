@@ -173,13 +173,13 @@
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
     try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?t=' + Date.now(), false); x.send(); if (x.status === 200) own = { ...JSON.parse(x.responseText), ...own }; } catch (e) { /* no file */ }   // the shared look in settings.json beats the phone defaults too
-    const lt = { gyroRoll: 0, gyro: 0.7, gyroRoom: 1.1, drag: 0.8, fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
+    const lt = { roomZoom: 1.9, gyroRoll: 0, gyro: 0.7, gyroRoom: 1.1, drag: 0.8, fill: 0.42, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
     // heavy effects that smear and warp on a phone screen (copies of every tile, full-screen displacement): off here unless this device's own sliders turn them on
     let mine = {}; try { mine = JSON.parse(localStorage.getItem(TUNE_KEY) || '{}'); } catch (e) { /* ignore */ }
     for (const k of ['dbHome', 'dbHomeH', 'dbRoom', 'wide', 'wideHome']) if (!(k in mine)) tune[k] = 0;
     // layout and speed are the desktop's in settings.json, so the phone keeps its own here
-    for (const [k, v] of Object.entries({ fill: 0.55, zoom: 1, drag: 0.8, hoverMs: 1 })) if (!(k in mine)) tune[k] = v;
+    for (const [k, v] of Object.entries({ roomZoom: 1.9, fill: 0.42, zoom: 1, drag: 0.8, hoverMs: 1 })) if (!(k in mine)) tune[k] = v;
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
   // Optical (barrel) lens distortion over the whole wall: an SVG displacement map squeezes the edges.
@@ -396,7 +396,7 @@
       x0.scale(LAB_S, LAB_S);
       x0.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; x0.direction = getComputedStyle(lab).direction;
       x0.textBaseline = 'middle'; x0.textAlign = 'center'; x0.fillStyle = cs.color;
-      x0.shadowColor = 'rgba(0,0,0,0.5)'; x0.shadowBlur = 8 * LAB_S; x0.shadowOffsetY = LAB_S;
+      x0.shadowColor = LITE ? 'rgba(0,0,0,0.22)' : 'rgba(0,0,0,0.5)'; x0.shadowBlur = (LITE ? 2 : 8) * LAB_S; x0.shadowOffsetY = LAB_S;
       x0.fillText(sp.textContent, LAB_PAD + sp.offsetLeft + sp.offsetWidth / 2, LAB_PAD + sp.offsetTop + sp.offsetHeight / 2);
       if (dot) {
         const x1 = src[1].getContext('2d');
@@ -436,7 +436,7 @@
   function applyTune() {
     const r = document.documentElement.style;
     // text, dots and margins follow the screen size (desktop = 1); the UI scale slider multiplies it
-    const ui = clamp(Math.sqrt(window.innerWidth * window.innerHeight) / 1100, 0.6, 1) * tune.uiScale, S = (v) => Math.round(v * ui * 10) / 10;
+    const ui = clamp(Math.sqrt(window.innerWidth * window.innerHeight) / 1100, 0.6, 1) * tune.uiScale, S = (v) => Math.round(v * ui * 10) / 10, M = (v) => Math.round(v * (LITE ? Math.max(ui, 0.85) : ui) * 10) / 10;   // margins shrink less on a phone, so nothing hugs the edge
     buildLens();
     scheduleCrt();
     paintLabelCrt();
@@ -447,7 +447,7 @@
     try { updateTiles(); } catch (e) { /* first call runs before the wall exists */ }
     r.setProperty('--label-gap', tune.labelGap);
     r.setProperty('--label-top-adj', tune.labelTopAdj);
-    r.setProperty('--label-margin', S(tune.labelCrt && tune.crt > 0 ? tune.labelMarginCrt : tune.labelMargin));
+    r.setProperty('--label-margin', M(tune.labelCrt && tune.crt > 0 ? tune.labelMarginCrt : tune.labelMargin));
     r.setProperty('--vig', tune.vig);
     r.setProperty('--vig-size', tune.vigSize);
     r.setProperty('--vig-h', tune.vigHover);
@@ -456,11 +456,11 @@
     r.setProperty('--radius-tile', tune.corner + 'px');
     r.setProperty('--hs-px', S(tune.hsPx));
     r.setProperty('--title-px', S(tune.titlePx) + 'px');
-    r.setProperty('--title-m', S(tune.titleMargin) + 'px');
+    r.setProperty('--title-m', M(tune.titleMargin) + 'px');
     r.setProperty('--exit-px', S(tune.exitPx) + 'px');
     r.setProperty('--def-title-px', S(tune.defTitlePx) + 'px');
     r.setProperty('--def-text-px', S(tune.defTextPx) + 'px');
-    r.setProperty('--def-m', S(tune.defMargin) + 'px');
+    r.setProperty('--def-m', M(tune.defMargin) + 'px');
     r.setProperty('--def-y', tune.defY + 'px');
     r.setProperty('--spot', tune.hoverDim);
     r.setProperty('--spot-ms', tune.hoverMs + 'ms');
