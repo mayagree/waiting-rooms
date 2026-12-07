@@ -454,12 +454,12 @@
     r.setProperty('--vig-size-h', tune.vigSizeHover);
     r.setProperty('--glass', tune.glass);
     r.setProperty('--radius-tile', tune.corner + 'px');
-    r.setProperty('--hs-px', S(tune.hsPx));
+    r.setProperty('--hs-px', M(tune.hsPx));
     r.setProperty('--title-px', S(tune.titlePx) + 'px');
     r.setProperty('--title-m', M(tune.titleMargin) + 'px');
     r.setProperty('--exit-px', S(tune.exitPx) + 'px');
-    r.setProperty('--def-title-px', S(tune.defTitlePx) + 'px');
-    r.setProperty('--def-text-px', S(tune.defTextPx) + 'px');
+    r.setProperty('--def-title-px', M(tune.defTitlePx) + 'px');
+    r.setProperty('--def-text-px', M(tune.defTextPx) + 'px');
     r.setProperty('--def-m', M(tune.defMargin) + 'px');
     r.setProperty('--def-y', tune.defY + 'px');
     r.setProperty('--spot', tune.hoverDim);
@@ -480,12 +480,12 @@
     r.setProperty('--pager-dot', S(tune.pagerMatch ? tune.circlePx : tune.pagerDot) + 'px');
     r.setProperty('--exit-dot', S(tune.exitMatch ? tune.circlePx : tune.exitDot) + 'px');
     r.setProperty('--circle', S(tune.circlePx) + 'px');
-    r.setProperty('--menu-px', S(tune.menuPx) + 'px');
+    r.setProperty('--menu-px', M(tune.menuPx) + 'px');
     r.setProperty('--panel-nudge', S(tune.panelNudge) + 'px');
     r.setProperty('--panel-top', S(tune.panelTop) + 'px');
     r.setProperty('--sec-gap', S(tune.secGap) + 'px');
     r.setProperty('--head-gap', S(tune.headGap) + 'px');
-    r.setProperty('--body-px', S(tune.bodyPx) + 'px');
+    r.setProperty('--body-px', M(tune.bodyPx) + 'px');
     r.setProperty('--line-h', tune.lineH);
     r.setProperty('--zoom-ms', tune.zoomMs + 'ms');
     if (typeof buildWall === 'function' && wall.childElementCount) buildWall();
@@ -1723,7 +1723,9 @@
     wings.forEach((i) => { if (src && i.getAttribute('src') !== src) i.src = src; });
   }
   const panMinY = () => Math.min(0, window.innerHeight - (parseFloat(pano.style.height) || 0));
-  function applyPan() { pano.style.transform = `translate3d(${state.panX}px,${state.panY}px,0)`; paintWings(); paintRoomGhosts(); }
+  function applyPan() {
+    if (room.classList.contains('hovering') && Math.abs(state.panX - panRef) > (LITE ? 24 : 160)) clearHotspots();
+    pano.style.transform = `translate3d(${state.panX}px,${state.panY}px,0)`; paintWings(); paintRoomGhosts(); }
   // Directional (zoom) blur inside rooms: copies of the panorama scaled about the screen center, masked to the edges.
   function paintRoomGhosts(rebuild) {
     const n = tune.dbRoom > 0 ? tune.dbRoomN : 0;
@@ -1769,6 +1771,12 @@
     renderInfo();
   }
 
+  // a lit point (and the dimming of the room around it) goes away when another one is picked or the view moves on
+  let panRef = 0;
+  function clearHotspots() {
+    hotspotsEl.querySelectorAll('.hs.active').forEach((h) => h.classList.remove('active'));
+    room.classList.remove('hovering');
+  }
   function renderHotspots() {
     const v = ROOM.variations[state.variation];
     hotspotsEl.innerHTML = '';
@@ -1779,6 +1787,8 @@
       el.style.top = h.y * 100 + '%';
       el.innerHTML = `<span class="dot"></span><div class="label"><b>${h.title}</b><small>${h.text}</small></div>`;
       const on = () => {
+        clearHotspots();                                // only one point is lit at a time
+        panRef = state.panX;
         const r = el.getBoundingClientRect();
         el.classList.toggle('flip', r.left < 320);
         el.classList.add('active');
