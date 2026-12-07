@@ -577,3 +577,9 @@ body.lite #room .blur-edge::after { content: ''; position: absolute; inset: 0; b
 body.lite #room.hovering .blur-edge::after { opacity: var(--edge-on, 1); }
 body.lite #home .blur-edge::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.45) 100%); opacity: calc(0.5 + 0.5 * var(--focus, 0)); }
 .menu [hidden] { display: none !important; }
+
+/* landscape only on phones: upright, a plain note replaces the whole page */
+.rotate-note { display: none; }
+@media (orientation: portrait) {
+  body.lite .rotate-note { position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center; background: #fff; color: #000; font-size: 22px; text-align: center; padding: 0 24px; }
+}

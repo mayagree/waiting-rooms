@@ -173,8 +173,11 @@
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
     try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json', false); x.send(); if (x.status === 200) own = { ...JSON.parse(x.responseText), ...own }; } catch (e) { /* no file */ }   // the shared look in settings.json beats the phone defaults too
-    const lt = { gyro: 0.7, gyroRoom: 1.1, drag: 0.8, fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
+    const lt = { gyroRoll: 0, gyro: 0.7, gyroRoom: 1.1, drag: 0.8, fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
+    // heavy effects that smear and warp on a phone screen (copies of every tile, full-screen displacement): off here unless this device's own sliders turn them on
+    let mine = {}; try { mine = JSON.parse(localStorage.getItem(TUNE_KEY) || '{}'); } catch (e) { /* ignore */ }
+    for (const k of ['dbHome', 'dbHomeH', 'dbRoom', 'wide', 'wideHome']) if (!(k in mine)) tune[k] = 0;
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
   // Optical (barrel) lens distortion over the whole wall: an SVG displacement map squeezes the edges.
@@ -963,6 +966,7 @@
   function fadeTo(audio, target, ms = 800) {
     if (fades.has(audio)) cancelAnimationFrame(fades.get(audio));
     if (!state.unlocked) return;
+    if (document.hidden && target > 0) return;                  // never start sound while the app is in the background
     const from = baseVol.get(audio) || 0;
     const t0 = performance.now();
     if (target > 0 && audio.paused) audio.play().catch(() => {});
@@ -987,11 +991,20 @@
     Object.entries(want).forEach(([k, v]) => fadeTo(sounds[k], v, ms));
   }
 
+  // leaving the app (home button, another tab, locked screen) silences everything; coming back fades it in again
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      for (const a of Object.values(sounds)) { if (fades.has(a)) { cancelAnimationFrame(fades.get(a)); fades.delete(a); } a.pause(); }
+    } else syncSound(600);
+  });
+  window.addEventListener('pagehide', () => { for (const a of Object.values(sounds)) a.pause(); });
+
   function unlockSound() {
     if (state.unlocked) return;
     state.unlocked = true;
     syncSound(1500);
   }
+  if (LITE) window.addEventListener('pointerdown', () => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { /* only works installed or in fullscreen; the rotate note covers the rest */ }); }, { once: true });
   window.addEventListener('pointerdown', unlockSound, { once: true });
   window.addEventListener('keydown', unlockSound, { once: true });
 
