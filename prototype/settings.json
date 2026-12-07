@@ -53,5 +53,11 @@
  "defEdgeBlur": 0,
  "defVig": 0,
  "defVigSize": 0.55,
- "wide": 75
+ "wide": 75,
+ "zoom": 6,
+ "fill": 0.65,
+ "drag": 0.4,
+ "hoverSpeed": 0.2,
+ "keySpeed": 0.4,
+ "hoverMs": 1400
 }

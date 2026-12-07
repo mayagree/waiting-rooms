@@ -164,7 +164,7 @@
   const TUNE_KEY = 'waiting-rooms-tune-v1';
   const TUNE_DEFAULTS = { ...tune };
   // settings.json (next to this file) carries the tuned look to other devices, e.g. a phone; this device's own saved sliders win over it
-  try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json', false); x.send(); if (x.status === 200) Object.assign(tune, JSON.parse(x.responseText)); } catch (e) { /* no file: defaults */ }
+  try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?t=' + Date.now(), false); x.send(); if (x.status === 200) Object.assign(tune, JSON.parse(x.responseText)); } catch (e) { /* no file: defaults */ }
   try { Object.assign(tune, JSON.parse(localStorage.getItem(TUNE_KEY) || '{}')); } catch (e) { /* ignore */ }
   // lite mode (phones): no per-tile blur/brightness filters and no full-screen backdrop blurs, which make touch screens stutter. ?lite=0 / ?lite=1 forces it.
   const qLite = new URLSearchParams(location.search).get('lite');
@@ -172,12 +172,14 @@
   document.body.classList.toggle('lite', LITE);
   if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
     let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json', false); x.send(); if (x.status === 200) own = { ...JSON.parse(x.responseText), ...own }; } catch (e) { /* no file */ }   // the shared look in settings.json beats the phone defaults too
+    try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?t=' + Date.now(), false); x.send(); if (x.status === 200) own = { ...JSON.parse(x.responseText), ...own }; } catch (e) { /* no file */ }   // the shared look in settings.json beats the phone defaults too
     const lt = { gyroRoll: 0, gyro: 0.7, gyroRoom: 1.1, drag: 0.8, fill: 0.55, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
     for (const k in lt) if (!(k in own)) tune[k] = lt[k];
     // heavy effects that smear and warp on a phone screen (copies of every tile, full-screen displacement): off here unless this device's own sliders turn them on
     let mine = {}; try { mine = JSON.parse(localStorage.getItem(TUNE_KEY) || '{}'); } catch (e) { /* ignore */ }
     for (const k of ['dbHome', 'dbHomeH', 'dbRoom', 'wide', 'wideHome']) if (!(k in mine)) tune[k] = 0;
+    // layout and speed are the desktop's in settings.json, so the phone keeps its own here
+    for (const [k, v] of Object.entries({ fill: 0.55, zoom: 1, drag: 0.8, hoverMs: 1 })) if (!(k in mine)) tune[k] = v;
   }
   const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
   // Optical (barrel) lens distortion over the whole wall: an SVG displacement map squeezes the edges.
