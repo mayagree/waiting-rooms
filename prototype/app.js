@@ -168,7 +168,9 @@
     const lt = { gyroRoll: 0, gyro: 0.7, gyroRoom: 1.1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverDelay: 120 };
     for (const k in lt) if (!(k in fileSet)) tune[k] = lt[k];
     // layout and speed belong to the desktop in settings.json; heavy effects smear and warp on a phone screen (copies of every tile, full-screen displacement)
-    Object.assign(tune, { roomZoom: 1.9, fill: 0.42, zoom: 1, drag: 0.8, hoverMs: 1, dbHome: 0, dbHomeH: 0, dbRoom: 0, wide: 0, wideHome: 0, defY: 26 });
+    Object.assign(tune, { roomZoom: 1.9, fill: 0.42, zoom: 1, drag: 0.8, hoverMs: 450, dbHome: 0, dbHomeH: 0, dbRoom: 0, wide: 0, wideHome: 0, defY: 26 });
+    // settings-phone.json: the values tuned for the phone (paste the copied settings there); they beat everything above, never the web
+    try { const x = new XMLHttpRequest(); x.open('GET', 'settings-phone.json?t=' + Date.now(), false); x.send(); if (x.status === 200) Object.assign(tune, JSON.parse(x.responseText)); } catch (e) { /* no file */ }
   }
   const TUNE_BASE = { ...tune };
   try { Object.assign(tune, JSON.parse(localStorage.getItem(TUNE_KEY) || '{}')); } catch (e) { /* ignore */ }
@@ -429,6 +431,15 @@
     $('#crtPath').setAttribute('d', crtPathD(tune.edgeIn, Math.min(0.3, tune.corner / w), Math.min(0.3, tune.corner / (w / 1.6))));
   }
 
+  let tuneRaf = 0;
+  // phone: the variation dots sit exactly under the middle of the exit circle
+  function alignPager() {
+    if (!LITE) return;
+    const c = document.querySelector('.exit-btn .circle'), p = document.querySelector('.pager');
+    if (!c || !p) return;
+    const r = c.getBoundingClientRect();
+    if (r.width) p.style.left = (r.left + r.width / 2 - p.offsetWidth / 2).toFixed(1) + 'px';
+  }
   function applyTune() {
     const r = document.documentElement.style;
     // text, dots and margins follow the screen size (desktop = 1); the UI scale slider multiplies it
@@ -453,7 +464,7 @@
     r.setProperty('--hs-px', M(tune.hsPx));
     r.setProperty('--title-px', S(tune.titlePx) + 'px');
     r.setProperty('--title-m', M(tune.titleMargin) + 'px');
-    r.setProperty('--exit-px', S(tune.exitPx) + 'px');
+    r.setProperty('--exit-px', (LITE ? Math.round(tune.exitPx * 0.85) : S(tune.exitPx)) + 'px');
     r.setProperty('--def-title-px', (LITE ? Math.round(tune.defTitlePx * 0.7) : S(tune.defTitlePx)) + 'px');
     r.setProperty('--def-text-px', (LITE ? Math.round(tune.defTextPx * 0.68) : S(tune.defTextPx)) + 'px');
     r.setProperty('--def-m', M(tune.defMargin) + 'px');
@@ -491,6 +502,7 @@
     syncDefinerLook();
     if (typeof paintRoomGhosts === 'function') paintRoomGhosts(true);
     if (state.view === 'room' && typeof layoutPano === 'function') layoutPano();
+    alignPager(); setTimeout(alignPager, 400);
   }
   function syncDefinerLook() {
     const dark = !!tune.defDark;
@@ -744,7 +756,12 @@
         });
       } else {
         Object.assign(input, { type: 'range', min, max, step, value: tune[key] });
-        input.addEventListener('input', () => { tune[key] = +input.value; out.textContent = input.value; applyTune(); saveTune(); });
+        // applyTune rebuilds the wall, so many slider events in one frame are merged into a single rebuild (smooth sliders on a phone)
+        input.addEventListener('input', () => {
+          tune[key] = +input.value; out.textContent = input.value;
+          if (tuneRaf) return;
+          tuneRaf = requestAnimationFrame(() => { tuneRaf = 0; applyTune(); saveTune(); });
+        });
         input.addEventListener('change', () => {
           const from = prev[key];
           if (from !== tune[key]) record(`${label}: ${from} → ${tune[key]}`, { [key]: from }, { [key]: tune[key] });
@@ -1629,7 +1646,18 @@
     if (state.view !== 'room') return;
     state.view = 'zoom';
     togglePanel(false);
-    const el = state.lastTile;
+    let el = state.lastTile;
+    // the wall is rebuilt when the window changes size or a setting moves while a room is open; the tile we entered from is then
+    // gone from the page (its box sits in the corner), so pick the same room's tile nearest to where the view is now
+    if (!el || !el.isConnected) {
+      let best = null, bd = Infinity;
+      for (const t of tiles) {
+        if (t.el.dataset.id !== (el && el.dataset.id)) continue;
+        const d = Math.abs(wrap(t.yaw - view.yaw, yawPeriod)) + Math.abs(wrap(t.pitch - view.pitch, pitchPeriod));
+        if (d < bd) { bd = d; best = t.el; }
+      }
+      if (best) { el = best; state.lastTile = best; }
+    }
     const ms = tune.zoomMs;
     const src = layers[activeLayer].getAttribute('src');
     await nudgeOffSeam();
@@ -1927,12 +1955,13 @@
     const n = titleText.firstChild;
     let ind = 0;
     if (n && n.nodeType === 3 && /^\S+\s/.test(n.textContent) && state.view === 'home') {
-      const w = n.textContent.match(/^\S+\s/)[0].length, rg = document.createRange();
-      rg.setStart(n, 0); rg.setEnd(n, w); ind = rg.getBoundingClientRect().width;
+      // the block starts under the last letter of the title's last word (the second ה of המתנה)
+      const w = n.textContent.trimEnd().length, rg = document.createRange();
+      rg.setStart(n, w - 1); rg.setEnd(n, w); ind = window.innerWidth - rg.getBoundingClientRect().right;   // distance from the screen edge to the last letter's right side
     } else ind = parseFloat(document.documentElement.style.getPropertyValue('--def-ind')) || 0;
     const R = document.documentElement.style;
     R.setProperty('--def-ind', ind.toFixed(1));
-    R.setProperty('--def-m', (parseFloat(R.getPropertyValue('--title-m')) || 0) + ind + 'px');
+    R.setProperty('--def-m', ind + 'px');
   }
   function toggleDefiner(force) {
     updateDefIndent();

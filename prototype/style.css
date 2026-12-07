@@ -592,12 +592,20 @@ body.lite .panel-col {
   left: var(--title-m, 19px); width: auto; flex-direction: row; align-items: flex-start; gap: 28px;
   max-height: calc(100% - var(--panel-top, 60px) - 20px);
 }
-body.lite .menu { flex: 1 1 58%; min-width: 0; }
-body.lite .metrics { flex: 0 0 36%; gap: 10px; }
+body.lite .menu { flex: 1 1 40%; min-width: 0; }
+body.lite .metrics { flex: 0 0 52%; gap: 12px; }
 body.lite .menu .sec-p { font-size: calc(var(--body-px, 17px) * 1.2); line-height: 1.4; opacity: 0.85; }
-body.lite .row.aid { height: 96px; }
-body.lite .aid-box.img { width: 90px; height: 96px; }
+body.lite .row.aid { height: 132px; }
+body.lite .aid-box.img { width: 124px; height: 132px; }
 body.lite .mnote { display: none; }
 body.lite .panel-col { top: calc(var(--panel-top, 60px) + 44px); max-height: calc(100% - var(--panel-top, 60px) - 64px); }
-body.lite .definer-inner { width: min(340px, 52vw); }
-body.lite .definer p { line-height: 1.35; margin-bottom: 18px; }
+body.lite .definer-inner { width: min(300px, 46vw); }
+body.lite .definer h2 { margin-bottom: 12px; font-size: calc(var(--def-title-px, 24px) * 0.9); }
+body.lite .definer p { line-height: 1.35; margin-bottom: 16px; font-size: calc(var(--def-text-px, 16px) * 0.92); }
+/* phone: shorter lines in the floating hotspot texts */
+body.lite .hs .label { max-width: 138px; }
+/* phone: the room panel keeps a clear margin from the edges */
+body.lite .panel-col { padding-inline: 8px; }
+/* phone: the blur and vignette of a focus glide in, they do not jump */
+body.lite #home .blur-edge i { transition: backdrop-filter .45s ease, -webkit-backdrop-filter .45s ease; }
+body.lite #home .blur-edge::after { transition: opacity .45s ease; }
