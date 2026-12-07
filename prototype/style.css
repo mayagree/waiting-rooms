@@ -558,7 +558,7 @@ body.lite .tile-label { transition: opacity var(--spot-ms, 200ms) ease; }   /* s
 }
 
 /* the name stays readable even over bright pictures */
-body.lite .tile-label { text-shadow: 0 0 2px rgba(0,0,0,.3); }
+body.lite .tile-label { text-shadow: none; }
 
 /* phone: peripheral blur on the home wall and in rooms. Sharp in the middle, clearly soft toward the edges and corners;
    in focus (a room is held in the middle, or a hotspot is active) the blur and the vignette get stronger. */
@@ -583,3 +583,21 @@ body.lite #home .blur-edge::after { content: ''; position: absolute; inset: 0; b
 @media (orientation: portrait) {
   body.lite .rotate-note { position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center; background: #fff; color: #000; font-size: 22px; text-align: center; padding: 0 24px; }
 }
+
+/* ---------- phone (landscape): room margins, compact two-column panel ---------- */
+body.lite .sound-btn { left: max(var(--title-m, 24px), env(safe-area-inset-left, 0px)); bottom: calc(var(--title-m, 18px) * 0.6 + env(safe-area-inset-bottom, 0px)); }
+body.lite .nav-btn { left: max(var(--title-m, 24px), env(safe-area-inset-left, 0px)); bottom: calc(var(--title-m, 18px) * 0.6 + 26px + env(safe-area-inset-bottom, 0px)); }
+body.lite .pager { left: calc(var(--title-m, 24px) + 26px); }
+body.lite .panel-col {
+  left: var(--title-m, 19px); width: auto; flex-direction: row; align-items: flex-start; gap: 28px;
+  max-height: calc(100% - var(--panel-top, 60px) - 20px);
+}
+body.lite .menu { flex: 1 1 58%; min-width: 0; }
+body.lite .metrics { flex: 0 0 36%; gap: 10px; }
+body.lite .menu .sec-p { font-size: calc(var(--body-px, 17px) * 1.2); line-height: 1.4; opacity: 0.85; }
+body.lite .row.aid { height: 96px; }
+body.lite .aid-box.img { width: 90px; height: 96px; }
+body.lite .mnote { display: none; }
+body.lite .panel-col { top: calc(var(--panel-top, 60px) + 44px); max-height: calc(100% - var(--panel-top, 60px) - 64px); }
+body.lite .definer-inner { width: min(340px, 52vw); }
+body.lite .definer p { line-height: 1.35; margin-bottom: 18px; }

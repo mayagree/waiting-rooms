@@ -161,27 +161,31 @@
   // spacing: degrees between rows (smaller = more, smaller tiles). fill: tile size inside its slot.
   const tune = { persp: 1100, radius: 1300, spacing: 13, fill: 0.9, bright: 0.85, edgeDark: 0.5, zoom: 1, drag: 1, hoverSpeed: 1, keySpeed: 1, glide: 0.96, labelPx: 15, labelMargin: 22, hsPx: 17, lensOn: 0, lens: 90, lensPower: 3, crt: 0.18, vig: 0.35, vigSize: 0.55, vigHover: 0.35, vigFade: 1, vigFadeHover: 1, edgeBlurH: 10, dbHomeH: 0, edgeDarkH: 0.5, brightH: 0.85, homeVigH: 0, homeVigSizeH: 0.55, homeVigFadeH: 1, vigSizeHover: 0.55, glass: 0.08, corner: 14, edgeIn: 0.025, titlePx: 30, titleMargin: 18, exitPx: 22, defTitlePx: 30, defTextPx: 24, defMargin: 19, defY: 0, circleHover: 1.12, enterDim: 0.35, hoverDim: 0.4, hoverMs: 350, labelCrt: 0, uiScale: 1, gyro: 1, gyroSmooth: 0.6, gyroRoll: 1, hoverDwell: 1500, gyroRoom: 1.5, roomZoom: 1.4, labelCrtAmt: 1, labelMarginCrt: 22, labelGap: 0.75, tileSame: 0, labelTopAdj: 0, hoverDelay: 150, hsDot: 14, tileDot: 9, circlePx: 31, exitDot: 31, exitMatch: 1, pagerMatch: 0, pagerDot: 24, menuPx: 22, panelNudge: 0, panelTop: 96, secGap: 26, headGap: 8, bodyPx: 17, lineH: 1.5,  chMs: 700, chNoise: 0.8, chRoll: 0.5, chBlur: 10, edgeBlur: 10, edgeBlurRoom: 10, dbHome: 0, dbHomeN: 6, dbRoom: 0, dbRoomN: 6, defDark: 0, defAlpha: 0.3, homeVig: 0, homeVigSize: 0.55, homeVigFade: 1, defBlur: 18, defEdgeBlur: 14, defVig: 0.6, defVigSize: 0.4, zoomMs: 900, cursorOn: 1, cursorPx: 22, cursorOp: 0.45, cursorGrow: 1.6, loopFade: 2, volHome: 0.12, volPublic: 0.7, volClub: 0.7, wide: 0, widePower: 2, wideHome: 120 };
   // The sliders are remembered between reloads (kept in this browser only).
-  const TUNE_KEY = 'waiting-rooms-tune-v1';
-  const TUNE_DEFAULTS = { ...tune };
-  // settings.json (next to this file) carries the tuned look to other devices, e.g. a phone; this device's own saved sliders win over it
-  try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?t=' + Date.now(), false); x.send(); if (x.status === 200) Object.assign(tune, JSON.parse(x.responseText)); } catch (e) { /* no file: defaults */ }
-  try { Object.assign(tune, JSON.parse(localStorage.getItem(TUNE_KEY) || '{}')); } catch (e) { /* ignore */ }
   // lite mode (phones): no per-tile blur/brightness filters and no full-screen backdrop blurs, which make touch screens stutter. ?lite=0 / ?lite=1 forces it.
   const qLite = new URLSearchParams(location.search).get('lite');
   const LITE = qLite != null ? qLite === '1' : (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 900) || /Mobi|Android/i.test(navigator.userAgent);
   document.body.classList.toggle('lite', LITE);
-  if (LITE) {                                                  // phone defaults (any value tuned in settings.json or on this device still wins)
-    let own = {}; try { own = { ...JSON.parse(localStorage.getItem(TUNE_KEY) || '{}') }; } catch (e) { /* ignore */ }
-    try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?t=' + Date.now(), false); x.send(); if (x.status === 200) own = { ...JSON.parse(x.responseText), ...own }; } catch (e) { /* no file */ }   // the shared look in settings.json beats the phone defaults too
-    const lt = { roomZoom: 1.9, gyroRoll: 0, gyro: 0.7, gyroRoom: 1.1, drag: 0.8, fill: 0.42, zoom: 1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverMs: 1, hoverDelay: 120 };
-    for (const k in lt) if (!(k in own)) tune[k] = lt[k];
-    // heavy effects that smear and warp on a phone screen (copies of every tile, full-screen displacement): off here unless this device's own sliders turn them on
-    let mine = {}; try { mine = JSON.parse(localStorage.getItem(TUNE_KEY) || '{}'); } catch (e) { /* ignore */ }
-    for (const k of ['dbHome', 'dbHomeH', 'dbRoom', 'wide', 'wideHome']) if (!(k in mine)) tune[k] = 0;
-    // layout and speed are the desktop's in settings.json, so the phone keeps its own here
-    for (const [k, v] of Object.entries({ roomZoom: 1.9, fill: 0.42, zoom: 1, drag: 0.8, hoverMs: 1 })) if (!(k in mine)) tune[k] = v;
+  // the phone has its own saved sliders, and stores only what differs from the shared look (an old full dump would freeze old defaults)
+  const TUNE_KEY = LITE ? 'waiting-rooms-tune-phone-v2' : 'waiting-rooms-tune-v1';
+  const TUNE_DEFAULTS = { ...tune };
+  // settings.json (next to this file) carries the tuned look to other devices, e.g. a phone; this device's own saved sliders win over it
+  let fileSet = {};
+  try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?t=' + Date.now(), false); x.send(); if (x.status === 200) { fileSet = JSON.parse(x.responseText); Object.assign(tune, fileSet); } } catch (e) { /* no file: defaults */ }
+  if (LITE) {
+    // phone defaults: they fill in what settings.json leaves open
+    const lt = { gyroRoll: 0, gyro: 0.7, gyroRoom: 1.1, labelPx: 14, tileDot: 6, homeVig: 0.2, homeVigH: 0.35, hoverDim: 0.18, gyroSmooth: 0.85, hoverDwell: 600, hoverDelay: 120 };
+    for (const k in lt) if (!(k in fileSet)) tune[k] = lt[k];
+    // layout and speed belong to the desktop in settings.json; heavy effects smear and warp on a phone screen (copies of every tile, full-screen displacement)
+    Object.assign(tune, { roomZoom: 1.9, fill: 0.42, zoom: 1, drag: 0.8, hoverMs: 1, dbHome: 0, dbHomeH: 0, dbRoom: 0, wide: 0, wideHome: 0, defY: 26 });
   }
-  const saveTune = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* ignore */ } };
+  const TUNE_BASE = { ...tune };
+  try { Object.assign(tune, JSON.parse(localStorage.getItem(TUNE_KEY) || '{}')); } catch (e) { /* ignore */ }
+  const saveTune = () => {
+    try {
+      const out = {}; for (const k in tune) if (!LITE || tune[k] !== TUNE_BASE[k]) out[k] = tune[k];
+      localStorage.setItem(TUNE_KEY, JSON.stringify(out));
+    } catch (e) { /* ignore */ }
+  };
   // Optical (barrel) lens distortion over the whole wall: an SVG displacement map squeezes the edges.
   function buildLens() {
     const lensEl = document.getElementById('lens');
@@ -396,7 +400,7 @@
       x0.scale(LAB_S, LAB_S);
       x0.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; x0.direction = getComputedStyle(lab).direction;
       x0.textBaseline = 'middle'; x0.textAlign = 'center'; x0.fillStyle = cs.color;
-      x0.shadowColor = LITE ? 'rgba(0,0,0,0.22)' : 'rgba(0,0,0,0.5)'; x0.shadowBlur = (LITE ? 2 : 8) * LAB_S; x0.shadowOffsetY = LAB_S;
+      x0.shadowColor = LITE ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.5)'; x0.shadowBlur = (LITE ? 0 : 8) * LAB_S; x0.shadowOffsetY = LAB_S;
       x0.fillText(sp.textContent, LAB_PAD + sp.offsetLeft + sp.offsetWidth / 2, LAB_PAD + sp.offsetTop + sp.offsetHeight / 2);
       if (dot) {
         const x1 = src[1].getContext('2d');
@@ -458,9 +462,10 @@
     r.setProperty('--title-px', S(tune.titlePx) + 'px');
     r.setProperty('--title-m', M(tune.titleMargin) + 'px');
     r.setProperty('--exit-px', S(tune.exitPx) + 'px');
-    r.setProperty('--def-title-px', M(tune.defTitlePx) + 'px');
-    r.setProperty('--def-text-px', M(tune.defTextPx) + 'px');
+    r.setProperty('--def-title-px', (LITE ? Math.round(tune.defTitlePx * 0.7) : S(tune.defTitlePx)) + 'px');
+    r.setProperty('--def-text-px', (LITE ? Math.round(tune.defTextPx * 0.68) : S(tune.defTextPx)) + 'px');
     r.setProperty('--def-m', M(tune.defMargin) + 'px');
+    if (typeof updateDefIndent === 'function') updateDefIndent();
     r.setProperty('--def-y', tune.defY + 'px');
     r.setProperty('--spot', tune.hoverDim);
     r.setProperty('--spot-ms', tune.hoverMs + 'ms');
@@ -1917,7 +1922,28 @@
     syncDefinerLook();
     if (!state.panelOpen) situationsEl.classList.remove('open');
   }
+  // phone: the definition is short lines that are easy to scan, and its block steps in to where the word "המתנה" starts in the title
+  function phoneDefinition() {
+    if (!LITE) return;
+    const ps = definer.querySelectorAll('p');
+    if (ps[0]) ps[0].innerHTML = 'חדר המתנה הוא אל-מקום.<br>הזמן עצמו הוא החוויה.<br>מרחב מעבר, זהה בכל מקום,<br>שאין בו אלא ההמתנה.';
+    if (ps[1]) ps[1].innerHTML = 'אפשר להיכנס לחדרים,<br>להאזין להם,<br>ולחשוב איך מעבירים את הזמן.';
+    updateDefIndent();
+  }
+  function updateDefIndent() {
+    if (!LITE) return;
+    const n = titleText.firstChild;
+    let ind = 0;
+    if (n && n.nodeType === 3 && /^\S+\s/.test(n.textContent) && state.view === 'home') {
+      const w = n.textContent.match(/^\S+\s/)[0].length, rg = document.createRange();
+      rg.setStart(n, 0); rg.setEnd(n, w); ind = rg.getBoundingClientRect().width;
+    } else ind = parseFloat(document.documentElement.style.getPropertyValue('--def-ind')) || 0;
+    const R = document.documentElement.style;
+    R.setProperty('--def-ind', ind.toFixed(1));
+    R.setProperty('--def-m', (parseFloat(R.getPropertyValue('--title-m')) || 0) + ind + 'px');
+  }
   function toggleDefiner(force) {
+    updateDefIndent();
     state.definerOpen = force ?? !state.definerOpen;
     $('#defEdge').classList.toggle('open', state.definerOpen);
     $('#defBg').classList.toggle('open', state.definerOpen);
@@ -1926,6 +1952,9 @@
     definer.setAttribute('aria-hidden', String(!state.definerOpen));
   }
 
+  phoneDefinition();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateDefIndent);
+  window.addEventListener('resize', updateDefIndent);
   titleBtn.addEventListener('click', () => {
     if (state.view === 'room') togglePanel();
     else if (state.view === 'home') toggleDefiner();
